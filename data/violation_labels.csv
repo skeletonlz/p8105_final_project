@@ -1,0 +1,44 @@
+violation_code,short_label
+02A,Food from unapproved source
+02B,Hot food below safe holding temperature
+02C,Improper cooling of hot food
+02D,Improper cold storage equipment
+02F,Improper cold holding after preparation
+02G,Cold food above safe temperature
+02H,Improper cooling after cooking
+02I,Improper cooking or reheating
+03A,Food worker barrier not used
+03B,Unapproved food source or preparation
+03C,Food not protected during preparation
+03G,Prohibited substance in food
+03I,Food worker did not wash hands
+04A,Food is contaminated or cross-contaminated
+04B,Food worker illness or unsafe work practice
+04C,No handwashing facility
+04D,Improper food protection procedure
+04E,Food safety plan not maintained
+04F,Improper sewage disposal
+04H,Raw or prepared food is adulterated
+04J,Inadequate or missing thermometer
+04K,Evidence of rats
+04L,Evidence of mice
+04M,Evidence of live cockroaches
+04N,Evidence of flies
+04O,Live animal or improper animal presence
+04P,Improper food safety training
+05A,Improperly labeled juice
+05B,Unapproved shellfish source or labeling
+05C,Unclean or cracked eggs
+05D,Inadequate handwashing facility
+05E,Improper food storage containers
+05F,Inadequate hot or cold holding equipment
+05H,Improper refillable container procedure
+06A,Inadequate personal cleanliness
+06B,Improperly calibrated thermometer
+06C,Food or equipment not protected from contamination
+06D,Food contact surface not sanitized
+06E,Sanitized equipment not maintained
+06F,Improperly stored wiping cloths
+06G,Improper food-contact equipment
+07A,Department duties obstructed
+09A,Damaged canned food not removed
