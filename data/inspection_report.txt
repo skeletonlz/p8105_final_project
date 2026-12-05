@@ -1,0 +1,358 @@
+Rows: 294754
+Columns: 27
+Unique CAMIS: 31526
+
+Variable types:
+# A tibble: 27 × 2
+   variable              type     
+   <chr>                 <chr>    
+ 1 camis                 character
+ 2 dba                   character
+ 3 boro                  character
+ 4 building              character
+ 5 street                character
+ 6 zipcode               character
+ 7 phone                 character
+ 8 cuisine_description   character
+ 9 inspection_date       character
+10 action                character
+11 violation_code        character
+12 violation_description character
+13 critical_flag         character
+14 score                 numeric  
+15 grade                 character
+16 grade_date            character
+17 record_date           character
+18 inspection_type       character
+19 latitude              numeric  
+20 longitude             numeric  
+21 community_board       character
+22 council_district      character
+23 census_tract          character
+24 bin                   character
+25 bbl                   character
+26 nta                   character
+27 location              character
+
+Inspection date format distribution:
+# A tibble: 1 × 2
+  format          n
+  <chr>       <int>
+1 MM/DD/YYYY 294754
+Inspection date range, including placeholders: 1900-01-01 to 2026-12-02
+Inspection date range, excluding 1900 placeholders: 2007-08-10 to 2026-12-02
+Placeholder inspection dates: 4150
+Invalid inspection dates: 0
+
+Grade distribution:
+# A tibble: 7 × 2
+  value      n
+  <chr>  <int>
+1 <NA>  150208
+2 A      97842
+3 B      17767
+4 C      12602
+5 N      10290
+6 Z       5367
+7 P        678
+
+Inspection type distribution:
+# A tibble: 37 × 2
+   value                                                              n
+   <chr>                                                          <int>
+ 1 Cycle Inspection / Initial Inspection                         157894
+ 2 Cycle Inspection / Re-inspection                               56600
+ 3 Pre-permit (Operational) / Initial Inspection                  39755
+ 4 Pre-permit (Operational) / Re-inspection                       10269
+ 5 Administrative Miscellaneous / Initial Inspection               9594
+ 6 <NA>                                                            4150
+ 7 Pre-permit (Non-operational) / Initial Inspection               3375
+ 8 Cycle Inspection / Reopening Inspection                         2364
+ 9 Cycle Inspection / Compliance Inspection                        2071
+10 Administrative Miscellaneous / Re-inspection                    1704
+11 Pre-permit (Operational) / Compliance Inspection                1704
+12 Inter-Agency Task Force / Initial Inspection                    1398
+13 Pre-permit (Operational) / Reopening Inspection                  886
+14 Smoke-Free Air Act / Initial Inspection                          641
+15 Pre-permit (Non-operational) / Re-inspection                     517
+16 Calorie Posting / Initial Inspection                             488
+17 Trans Fat / Initial Inspection                                   420
+18 Pre-permit (Operational) / Second Compliance Inspection          153
+19 Administrative Miscellaneous / Compliance Inspection             139
+20 Cycle Inspection / Second Compliance Inspection                  102
+21 Calorie Posting / Re-inspection                                   85
+22 Sodium Warning / Initial Inspection                               82
+23 Smoke-Free Air Act / Re-inspection                                69
+24 Pre-permit (Non-operational) / Compliance Inspection              68
+25 Administrative Miscellaneous / Reopening Inspection               65
+26 Trans Fat / Re-inspection                                         61
+27 Accelerated Inspection Program / Second Compliance Inspection     20
+28 Accelerated Inspection Program / Initial Inspection               19
+29 Administrative Miscellaneous / Second Compliance Inspection       16
+30 Pre-permit (Non-operational) / Second Compliance Inspection       14
+31 Calorie Posting / Compliance Inspection                           11
+32 Smoke-Free Air Act / Compliance Inspection                         6
+33 Sodium Warning / Re-inspection                                     6
+34 Accelerated Inspection Program / Reopening Inspection              4
+35 Trans Fat / Second Compliance Inspection                           2
+36 Inter-Agency Task Force / Re-inspection                            1
+37 Trans Fat / Compliance Inspection                                  1
+
+Critical flag distribution:
+# A tibble: 3 × 2
+  value               n
+  <chr>           <int>
+1 Critical       153880
+2 Not Critical   131862
+3 Not Applicable   9012
+
+Action distribution:
+                                                                                                                              value
+                                                                                    Violations were cited in the following area(s).
+ Establishment Closed by DOHMH. Violations were cited in the following area(s) and those requiring immediate action were addressed.
+                                                                                                                               <NA>
+                                                                        No violations were recorded at the time of this inspection.
+                                                                                                  Establishment re-opened by DOHMH.
+                                                                                                  Establishment re-closed by DOHMH.
+      n
+ 273923
+  10924
+   4150
+   2957
+   1580
+   1220
+
+Missing values:
+# A tibble: 27 × 3
+   variable              missing_n missing_percent
+   <chr>                     <int>           <dbl>
+ 1 grade_date               160488       54.4     
+ 2 grade                    150208       51.0     
+ 3 score                     17540        5.95    
+ 4 violation_code             7223        2.45    
+ 5 violation_description      7223        2.45    
+ 6 bin                        5764        1.96    
+ 7 community_board            4633        1.57    
+ 8 nta                        4633        1.57    
+ 9 location                   4633        1.57    
+10 council_district           4599        1.56    
+11 census_tract               4599        1.56    
+12 cuisine_description        4233        1.44    
+13 action                     4150        1.41    
+14 inspection_type            4150        1.41    
+15 zipcode                    3094        1.05    
+16 latitude                   1603        0.544   
+17 longitude                  1603        0.544   
+18 bbl                        1603        0.544   
+19 building                    911        0.309   
+20 phone                       123        0.0417  
+21 dba                           1        0.000339
+22 camis                         0        0       
+23 boro                          0        0       
+24 street                        0        0       
+25 inspection_date               0        0       
+26 critical_flag                 0        0       
+27 record_date                   0        0       
+
+Duplicate rows: 225
+Missing or invalid latitude: 1603
+Missing or invalid longitude: 1603
+
+NTA distribution:
+# A tibble: 194 × 2
+    value     n
+    <chr> <int>
+  1 MN17  17732
+  2 MN13   8730
+  3 MN23   8102
+  4 MN24   7666
+  5 QN22   7150
+  6 MN27   6941
+  7 MN22   6124
+  8 MN15   5607
+  9 QN70   5341
+ 10 MN19   5263
+ 11 MN25   5138
+ 12 QN31   5055
+ 13 <NA>   4633
+ 14 QN28   4600
+ 15 BK73   4453
+ 16 BK37   4348
+ 17 MN12   3729
+ 18 MN20   3640
+ 19 QN29   3639
+ 20 BK38   3471
+ 21 BK34   3389
+ 22 BK77   3107
+ 23 MN40   3088
+ 24 BK31   3068
+ 25 MN31   3018
+ 26 QN61   2870
+ 27 BK61   2734
+ 28 QN20   2669
+ 29 BK28   2627
+ 30 MN21   2627
+ 31 QN17   2571
+ 32 BK76   2489
+ 33 QN51   2443
+ 34 QN55   2301
+ 35 MN32   2264
+ 36 BK42   2249
+ 37 BK90   2142
+ 38 QN26   2094
+ 39 QN63   2003
+ 40 BK60   1959
+ 41 MN36   1931
+ 42 MN14   1927
+ 43 MN09   1924
+ 44 BK32   1918
+ 45 BK75   1890
+ 46 BK33   1877
+ 47 BK78   1827
+ 48 MN34   1708
+ 49 QN46   1690
+ 50 BK35   1652
+ 51 QN54   1634
+ 52 QN72   1627
+ 53 BX39   1603
+ 54 BK69   1577
+ 55 MN28   1486
+ 56 BK82   1466
+ 57 MN35   1450
+ 58 MN33   1445
+ 59 BK64   1426
+ 60 BK17   1401
+ 61 QN53   1367
+ 62 BK25   1354
+ 63 BK29   1348
+ 64 BK68   1343
+ 65 BX06   1334
+ 66 MN01   1320
+ 67 BK09   1300
+ 68 BX29   1282
+ 69 BK88   1273
+ 70 MN04   1251
+ 71 QN68   1219
+ 72 MN11   1215
+ 73 BX63   1206
+ 74 QN50   1176
+ 75 BX05   1115
+ 76 BK95   1036
+ 77 BX37   1033
+ 78 MN03   1033
+ 79 BK30   1015
+ 80 BK58   1008
+ 81 BX44   1005
+ 82 BK50   1004
+ 83 BK83    993
+ 84 QN25    981
+ 85 QN34    980
+ 86 BX34    973
+ 87 BK45    969
+ 88 BX52    955
+ 89 SI07    951
+ 90 BK44    949
+ 91 BK81    920
+ 92 QN71    912
+ 93 BX27    909
+ 94 BX62    905
+ 95 QN30    903
+ 96 QN35    882
+ 97 BK91    875
+ 98 SI45    874
+ 99 BK96    851
+100 BX43    847
+101 BX13    843
+102 BX59    831
+103 SI22    822
+104 BK43    798
+105 BX41    780
+106 BX40    779
+107 SI24    772
+108 QN08    766
+109 BX07    765
+110 BK19    750
+111 BK27    748
+112 SI54    746
+113 QN45    730
+114 SI11    710
+115 SI37    706
+116 SI05    700
+117 QN18    696
+118 BX08    691
+119 BX49    660
+120 BX10    658
+121 BX55    642
+122 BX03    637
+123 BX17    626
+124 BX36    624
+125 QN56    617
+126 BK63    614
+127 QN57    605
+128 QN49    598
+129 BK41    589
+130 QN38    588
+131 BX14    581
+132 QN23    570
+133 QN41    568
+134 QN52    568
+135 QN44    550
+136 QN76    549
+137 QN19    540
+138 BX28    535
+139 BX35    529
+140 QN62    528
+141 QN06    521
+142 SI28    521
+143 BK21    515
+144 QN66    512
+145 QN21    509
+146 BX46    508
+147 BX33    493
+148 SI35    485
+149 QN43    481
+150 BK40    476
+151 QN60    474
+152 BX22    472
+153 QN42    472
+154 SI36    468
+155 QN27    460
+156 MN06    459
+157 QN37    445
+158 BK79    442
+159 QN15    442
+160 QN48    441
+161 QN10    433
+162 BX31    429
+163 SI12    425
+164 QN47    423
+165 QN07    406
+166 QN05    387
+167 BX30    379
+168 BX26    371
+169 BX09    370
+170 BK26    361
+171 BX01    341
+172 BK23    336
+173 QN03    329
+174 SI01    315
+175 QN01    311
+176 QN12    310
+177 QN02    304
+178 BK85    291
+179 QN33    280
+180 QN98    269
+181 BK46    256
+182 SI14    232
+183 BX75    231
+184 BK99    210
+185 SI32    206
+186 SI25    153
+187 BK72    145
+188 MN50    136
+189 BK93    116
+190 QN99    115
+191 SI08     83
+192 BX99     79
+193 MN99     77
+194 SI48     41
