@@ -1,0 +1,283 @@
+---
+title: "RQ2: Within-Grade Inspection Scores and Critical Violations"
+author: "P8105 Final Project Group"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(scales)
+library(knitr)
+
+restaurant_latest <- readRDS(file.path("data", "restaurant_latest.rds"))
+violations_latest <- readRDS(file.path("data", "violations_latest.rds"))
+reference_date <- as.Date("2026-12-05")
+
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 7, fig.height = 4.5, dpi = 120,
+                      out.width = "100%")
+theme_set(theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank(), legend.position = "top"))
+
+stopifnot(nrow(restaurant_latest) == 21070,
+          n_distinct(restaurant_latest$camis) == 21070,
+          setequal(unique(restaurant_latest$grade), c("A", "B", "C")))
+
+grade_levels <- c("A", "B", "C")
+restaurant_latest <- restaurant_latest |> mutate(grade = factor(grade, levels = grade_levels))
+
+score_summary <- restaurant_latest |>
+  group_by(grade) |>
+  summarise(n = n(), mean = mean(score, na.rm = TRUE), sd = sd(score, na.rm = TRUE),
+            median = median(score, na.rm = TRUE), iqr = IQR(score, na.rm = TRUE),
+            minimum = min(score, na.rm = TRUE), maximum = max(score, na.rm = TRUE),
+            .groups = "drop")
+
+critical_summary <- restaurant_latest |>
+  group_by(grade) |>
+  summarise(n = n(), known_status = sum(!is.na(has_critical)),
+            critical = sum(has_critical %in% TRUE, na.rm = TRUE),
+            noncritical = sum(has_critical %in% FALSE, na.rm = TRUE),
+            prevalence = critical / known_status,
+            mean_known_count = mean(n_critical, na.rm = TRUE),
+            median_known_count = median(n_critical, na.rm = TRUE), .groups = "drop")
+
+grade_score_exceptions <- restaurant_latest |>
+  filter((grade == "A" & (score < 0 | score > 13)) |
+         (grade == "B" & (score < 14 | score > 27)) |
+         (grade == "C" & score < 28))
+
+grade_a <- restaurant_latest |> filter(grade == "A")
+grade_a_score <- grade_a |>
+  group_by(score) |>
+  summarise(n = n(), critical_prevalence = mean(has_critical),
+            mean_n_critical = mean(n_critical), median_n_critical = median(n_critical),
+            .groups = "drop")
+
+critical_count_distribution <- restaurant_latest |>
+  filter(!is.na(has_critical)) |>
+  count(grade, n_critical, name = "restaurants") |>
+  group_by(grade) |>
+  mutate(percent = restaurants / sum(restaurants)) |>
+  ungroup()
+
+recent_three_year <- restaurant_latest |>
+  filter(inspection_date >= reference_date %m-% years(3), inspection_date <= reference_date)
+recent_grade_summary <- recent_three_year |>
+  group_by(grade) |>
+  summarise(n = n(), critical = sum(has_critical %in% TRUE, na.rm = TRUE),
+            known_status = sum(!is.na(has_critical)), prevalence = critical / known_status,
+            mean_score = mean(score), median_score = median(score), .groups = "drop")
+
+recent_a_counts <- recent_three_year |> filter(grade == "A") |>
+  count(n_critical, name = "restaurants")
+
+pair_examples <- restaurant_latest |>
+  filter(grade == "A", score %in% c(5, 6, 7)) |>
+  select(camis, inspection_id, dba, grade, score, inspection_date, n_critical) |>
+  group_by(score, n_critical) |>
+  slice_max(inspection_date, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  group_by(score) |>
+  filter(n() >= 2) |>
+  arrange(n_critical, .by_group = TRUE) |>
+  slice(c(1, n())) |>
+  ungroup() |>
+  left_join(
+    violations_latest |>
+      group_by(inspection_id) |>
+      summarise(violations = paste0(violation_code, " [", critical_flag, "]: ",
+                                    violation_description, collapse = "; "),
+                .groups = "drop"),
+    by = "inspection_id") |>
+  mutate(pair = paste0("Grade A, score ", score)) |>
+  arrange(score, desc(n_critical))
+```
+
+# Research Question
+
+How do inspection scores and critical violations differ among restaurants with
+the same letter grade?
+
+This is a descriptive analysis of 21,070 restaurants using one latest eligible
+graded inspection per CAMIS. It examines variation within letter grades and
+does not treat a score difference between grades as a primary finding because
+the grading system and score are institutionally related.
+
+# Methods
+
+The analysis uses `restaurant_latest` and `violations_latest` without further
+cleaning. Critical violation prevalence uses restaurants with known
+`has_critical` status as the denominator. Critical violation counts use the
+known count in `n_critical`; the cleaned data distinguish unknown information
+from zero. The six Grade--Score discrepancies identified during validation are
+retained because official scores may be updated after administrative review;
+the cause of each discrepancy has not been confirmed.
+
+# Inspection Scores by Grade
+
+```{r score-table}
+kable(score_summary |> mutate(across(c(mean, sd, median, iqr, minimum, maximum), ~ number(.x, accuracy = 0.1))),
+      col.names = c("Grade", "Sample size", "Mean", "SD", "Median", "IQR", "Minimum", "Maximum"),
+      caption = "Inspection score summary by letter grade")
+```
+
+```{r score-boxplot}
+ggplot(restaurant_latest, aes(x = grade, y = score, fill = grade)) +
+  geom_boxplot(alpha = 0.8, show.legend = FALSE) +
+  scale_fill_manual(values = c(A = "#2C7FB8", B = "#7FCDBB", C = "#D95F02")) +
+  labs(title = "Inspection Scores by Letter Grade", x = "Grade", y = "Inspection score")
+```
+
+```{r score-facets}
+ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 2, boundary = 0, fill = "#2C7FB8", color = "white") +
+  facet_wrap(~ grade, ncol = 1, scales = "free_y") +
+  labs(title = "Within-Grade Inspection Score Distributions",
+       x = "Inspection score", y = "Number of restaurants")
+```
+
+Grade A scores are concentrated at lower values than Grade B and C scores, as
+expected from the grading rules. These between-grade differences should not be
+interpreted as an independent substantive finding. Within every grade, the
+distribution still contains variation in scores.
+
+# Critical Violations by Grade
+
+```{r critical-table}
+kable(critical_summary |> mutate(prevalence = percent(prevalence, accuracy = 0.1)),
+      col.names = c("Grade", "Restaurants", "Known status", "Critical", "Non-critical",
+                    "Prevalence", "Mean known count", "Median known count"),
+      caption = "Critical violation status and counts by grade")
+```
+
+```{r critical-stacked}
+critical_summary |>
+  select(grade, critical, noncritical) |>
+  pivot_longer(c(critical, noncritical), names_to = "status", values_to = "n") |>
+  group_by(grade) |> mutate(percent = n / sum(n)) |> ungroup() |>
+  ggplot(aes(x = grade, y = percent, fill = status)) +
+  geom_col() + geom_text(aes(label = percent(percent, accuracy = 0.1)),
+                         position = position_stack(vjust = 0.5), color = "white", size = 3) +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(critical = "#D95F02", noncritical = "#2C7FB8"),
+                    labels = c(critical = "At least one critical violation", noncritical = "No critical violation")) +
+  labs(title = "Known Critical Violation Status by Grade", x = "Grade", y = "Percent", fill = NULL)
+```
+
+```{r critical-count-plot}
+critical_count_distribution |>
+  mutate(n_critical = factor(n_critical, levels = sort(unique(n_critical)))) |>
+  ggplot(aes(x = n_critical, y = percent, fill = grade)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(A = "#2C7FB8", B = "#7FCDBB", C = "#D95F02")) +
+  labs(title = "Distribution of Known Critical Violation Counts",
+       x = "Known critical violation codes", y = "Percent among known-status restaurants", fill = "Grade")
+```
+
+# Detailed Analysis of Grade A Restaurants
+
+Grade A includes 19,053 restaurants. The following summaries focus on
+within-grade variation rather than comparing the score scales across grades.
+
+```{r grade-a-count-table}
+grade_a |> count(n_critical, name = "restaurants") |>
+  mutate(category = if_else(n_critical >= 3, "3+", as.character(n_critical))) |>
+  group_by(category) |> summarise(restaurants = sum(restaurants), .groups = "drop") |>
+  mutate(percent = percent(restaurants / sum(restaurants), accuracy = 0.1)) |>
+  kable(col.names = c("Critical violation count", "Restaurants", "Percent"),
+        caption = "Grade A restaurants by known critical violation count")
+```
+
+```{r grade-a-count-plot}
+grade_a |> mutate(category = factor(if_else(n_critical >= 3, "3+", as.character(n_critical)),
+                                    levels = c("0", "1", "2", "3+"))) |>
+  count(category) |> mutate(percent = n / sum(n)) |>
+  ggplot(aes(x = category, y = n, fill = category)) +
+  geom_col(show.legend = FALSE) + geom_text(aes(label = comma(n)), vjust = -0.2, size = 3) +
+  labs(title = "Grade A Restaurants by Critical Violation Count",
+       x = "Known critical violation count", y = "Restaurants")
+```
+
+```{r grade-a-score-pattern}
+ggplot(grade_a_score, aes(x = score, y = critical_prevalence, size = n)) +
+  geom_point(color = "#D95F02", alpha = 0.8) +
+  scale_y_continuous(labels = percent, limits = c(0, 1)) +
+  scale_size_continuous(name = "Sample size") +
+  labs(title = "Critical Violation Prevalence at Each Grade A Score",
+       x = "Inspection score", y = "Critical violation prevalence")
+```
+
+The point size shows the number of restaurants at each score. Estimates at
+rare scores should be interpreted cautiously. The score-specific pattern is
+descriptive and does not imply that score differences cause critical
+violations.
+
+# Same-Grade and Same-Score Comparisons
+
+The examples below are matched Grade A pairs with the same score but different
+critical violation counts or violation descriptions. They illustrate that a
+letter grade and score do not uniquely describe the underlying violation
+profile. These are examples, not judgments about current restaurant safety.
+
+```{r pair-table}
+kable(pair_examples |> select(pair, camis, dba, grade, score, inspection_id,
+                              inspection_date, n_critical, violations),
+      col.names = c("Matched pair", "CAMIS", "Restaurant", "Grade", "Score",
+                    "Inspection ID", "Inspection date", "Critical count",
+                    "Violation descriptions"),
+      caption = "Verified same-grade, same-score Grade A restaurant pairs")
+```
+
+# Sensitivity Analysis
+
+The recent three-year subset includes inspections from 2023-12-05 through
+2026-12-05.
+
+```{r recent-grade-table}
+kable(recent_grade_summary |> select(grade, n, prevalence, mean_score, median_score) |>
+        mutate(prevalence = percent(prevalence, accuracy = 0.1),
+               across(c(mean_score, median_score), ~ number(.x, accuracy = 0.1))),
+      col.names = c("Grade", "Recent restaurants", "Critical prevalence", "Mean score", "Median score"),
+      caption = "Recent three-year Grade summary")
+```
+
+```{r sensitivity-grade-table}
+full_sensitivity <- critical_summary |> select(grade, full_n = n, full_prevalence = prevalence)
+recent_sensitivity <- recent_grade_summary |> select(grade, recent_n = n, recent_prevalence = prevalence)
+left_join(full_sensitivity, recent_sensitivity, by = "grade") |>
+  mutate(full_prevalence = percent(full_prevalence, accuracy = 0.1),
+         recent_prevalence = percent(recent_prevalence, accuracy = 0.1),
+         difference_pp = number(100 * (as.numeric(parse_number(recent_prevalence)) - as.numeric(parse_number(full_prevalence))), accuracy = 0.1)) |>
+  kable(col.names = c("Grade", "Full n", "Full prevalence", "Recent n", "Recent prevalence", "Difference (pp)"),
+        caption = "Full versus recent three-year critical prevalence")
+```
+
+The recent subset is used only as a sensitivity analysis. Grade-specific
+prevalence and Grade A score patterns should be compared with attention to
+sample size and differing inspection dates.
+
+# Key Findings
+
+Within-grade score distributions remain heterogeneous, particularly for Grade
+A, despite the institutional connection between score and letter grade. Grade A
+restaurants also show variation in both the number and type of critical
+violations among restaurants with the same score. These examples motivate
+examining inspection details beyond the letter grade alone.
+
+# Limitations
+
+The analysis is descriptive and observational. It does not estimate causal
+effects, food-poisoning risk, or current restaurant conditions. Scores may be
+updated after administrative adjudication, and the six retained Grade--Score
+exceptions were not removed. Critical violation information is based on the
+selected inspection and may differ across inspection dates. Small score groups
+can produce unstable percentages, and cuisine, neighborhood, inspection type,
+and other potential confounders were not adjusted for.
