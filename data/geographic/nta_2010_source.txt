@@ -1,0 +1,7 @@
+Source: NYC Department of City Planning, Neighborhood Tabulation Area FeatureServer
+Version: 2010 NTA boundaries; ArcGIS layer 13, Neighborhood_Tabulation_Area
+URL: https://services1.arcgis.com/8cuieNI8NbqQZQVJ/arcgis/rest/services/Neighborhood_Tabulation_Area/FeatureServer/13
+Fields used: ntacode, ntaname, boro_name, geometry
+Downloaded: 2026-12-05
+Coordinate reference system after download: EPSG:4326
+The restaurant NTA codes are four-character 2010 codes such as MN17 and BK09. They are not joined to 2020 NTA codes.
