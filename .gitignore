@@ -6,3 +6,7 @@
 # Keep raw CSV data local
 /data/*.csv
 /data/*.CSV
+/data/*.rds
+/data/*.RDS
+!/data/restaurant_latest.rds
+!/data/violations_latest.rds
