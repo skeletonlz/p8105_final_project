@@ -1,0 +1,490 @@
+---
+title: "Exploratory Data Analysis of NYC Restaurant Inspections"
+author: "P8105 Final Project Group"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(scales)
+library(knitr)
+library(lubridate)
+
+restaurant_latest <- readRDS(file.path("data", "restaurant_latest.rds"))
+violations_latest <- readRDS(file.path("data", "violations_latest.rds"))
+inspection_clean_available <- file.exists(file.path("data", "inspection_clean.rds"))
+if (inspection_clean_available) {
+  inspection_history <- readRDS(file.path("data", "inspection_clean.rds")) |>
+    distinct(inspection_id, camis, inspection_date, inspection_type, grade, score)
+}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 7, fig.height = 4.5, dpi = 120,
+                      out.width = "100%")
+theme_set(theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank(), legend.position = "top"))
+
+grade_levels <- c("A", "B", "C")
+grade_colors <- c(A = "#1B9E77", B = "#D95F02", C = "#7570B3")
+total_restaurants <- nrow(restaurant_latest)
+stopifnot(total_restaurants == 21070,
+          n_distinct(restaurant_latest$camis) == total_restaurants,
+          setequal(unique(restaurant_latest$grade), grade_levels))
+reference_date <- as.Date("2026-12-05")
+inspection_year_distribution <- restaurant_latest |>
+  count(inspection_year = year(inspection_date)) |>
+  complete(inspection_year = seq(min(inspection_year), max(inspection_year)), fill = list(n = 0))
+
+recent_1_year <- restaurant_latest |>
+  filter(inspection_date >= reference_date %m-% years(1), inspection_date <= reference_date)
+recent_2_year <- restaurant_latest |>
+  filter(inspection_date >= reference_date %m-% years(2), inspection_date <= reference_date)
+recent_3_year <- restaurant_latest |>
+  filter(inspection_date >= reference_date %m-% years(3), inspection_date <= reference_date)
+
+recent_windows <- tibble(
+  window = c("Past 1 year", "Past 2 years", "Past 3 years"),
+  start_date = reference_date %m-% years(1:3),
+  n_restaurants = c(nrow(recent_1_year), nrow(recent_2_year), nrow(recent_3_year)),
+  percent_of_full_sample = n_restaurants / total_restaurants
+)
+
+sample_summary <- function(data, label) {
+  tibble(
+    sample = label,
+    n_restaurants = nrow(data),
+    mean_score = mean(data$score, na.rm = TRUE),
+    median_score = median(data$score, na.rm = TRUE),
+    critical_n = sum(data$has_critical == TRUE, na.rm = TRUE),
+    known_critical_status_n = sum(!is.na(data$has_critical)),
+    critical_percent_known_status = critical_n / known_critical_status_n
+  )
+}
+
+sample_comparison <- bind_rows(
+  sample_summary(restaurant_latest, "Full sample"),
+  sample_summary(recent_3_year, "Recent 3-year subset")
+)
+
+grade_comparison <- bind_rows(
+  restaurant_latest |> count(sample = "Full sample", grade),
+  recent_3_year |> count(sample = "Recent 3-year subset", grade)
+) |>
+  group_by(sample) |>
+  mutate(percent = n / sum(n)) |>
+  ungroup()
+score_summary <- restaurant_latest |>
+  summarise(mean = mean(score, na.rm = TRUE), sd = sd(score, na.rm = TRUE),
+            median = median(score, na.rm = TRUE), iqr = IQR(score, na.rm = TRUE),
+            minimum = min(score, na.rm = TRUE), maximum = max(score, na.rm = TRUE))
+
+critical_status <- restaurant_latest |>
+  mutate(critical_status = case_when(
+    is.na(has_critical) ~ "Unknown",
+    has_critical ~ "At least one critical violation",
+    TRUE ~ "No known critical violation"),
+    critical_status = factor(critical_status, levels = c(
+      "At least one critical violation", "No known critical violation", "Unknown")))
+critical_positive_n <- sum(restaurant_latest$has_critical == TRUE, na.rm = TRUE)
+critical_known_status_n <- sum(!is.na(restaurant_latest$has_critical))
+critical_rate_known <- critical_positive_n / critical_known_status_n
+borough_eligible <- sum(!is.na(restaurant_latest$boro))
+nta_eligible <- sum(restaurant_latest$valid_nta)
+coordinate_eligible <- sum(restaurant_latest$valid_coordinates)
+geographic_eligible <- sum(restaurant_latest$valid_coordinates & restaurant_latest$valid_nta)
+
+geographic_summary <- tibble(
+  analysis = c("Borough analysis", "Neighborhood analysis", "Restaurant point map", "Both NTA and coordinates"),
+  eligible_restaurants = c(borough_eligible, nta_eligible, coordinate_eligible, geographic_eligible),
+  denominator = total_restaurants,
+  eligibility_rule = c("Valid borough", "Valid NTA", "Valid coordinates", "Valid NTA and valid coordinates")
+)
+
+missing_values <- restaurant_latest |>
+  summarise(grade = sum(is.na(grade)), score = sum(is.na(score)),
+            borough = sum(is.na(boro)), nta = sum(is.na(nta)),
+            latitude = sum(is.na(latitude) | !valid_coordinates),
+            longitude = sum(is.na(longitude) | !valid_coordinates),
+            cuisine = sum(is.na(cuisine_description)),
+            critical_status = sum(is.na(has_critical))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "missing_n") |>
+  mutate(denominator = total_restaurants, missing_percent = missing_n / denominator)
+
+grade_distribution <- restaurant_latest |>
+  count(grade) |>
+  complete(grade = grade_levels, fill = list(n = 0)) |>
+  mutate(grade = factor(grade, levels = grade_levels), percent = n / total_restaurants) |>
+  arrange(grade)
+borough_distribution <- restaurant_latest |>
+  filter(!is.na(boro)) |>
+  count(boro, sort = TRUE) |>
+  mutate(percent = n / sum(n))
+inspection_type_distribution <- restaurant_latest |>
+  count(inspection_type, sort = TRUE) |>
+  mutate(percent = n / total_restaurants)
+critical_count_distribution <- restaurant_latest |>
+  count(n_critical, name = "n_restaurants", .drop = FALSE) |>
+  mutate(percent = n_restaurants / total_restaurants)
+critical_count_plot <- restaurant_latest |>
+  mutate(critical_count_group = if_else(n_critical >= 5, "5+", as.character(n_critical)),
+         critical_count_group = factor(critical_count_group, levels = c("0", "1", "2", "3", "4", "5+"))) |>
+  count(critical_count_group, name = "n_restaurants", .drop = FALSE) |>
+  mutate(percent = n_restaurants / total_restaurants)
+top_cuisine <- restaurant_latest |>
+  filter(!is.na(cuisine_description)) |>
+  count(cuisine_description, sort = TRUE) |>
+  slice_head(n = 10) |>
+  mutate(cuisine_description = fct_reorder(cuisine_description, n))
+
+if (inspection_clean_available) {
+  eligible_history <- inspection_history |>
+    filter(inspection_type %in% c("Cycle Inspection / Initial Inspection",
+                                 "Cycle Inspection / Re-inspection"),
+           grade %in% grade_levels)
+  newer_inspections <- inspection_history |>
+    inner_join(restaurant_latest |> select(camis, selected_date = inspection_date), by = "camis") |>
+    filter(inspection_date > selected_date)
+  newer_eligible <- eligible_history |>
+    inner_join(restaurant_latest |> select(camis, selected_date = inspection_date), by = "camis") |>
+    filter(inspection_date > selected_date)
+  outdated_summary <- tibble(
+    measure = c("Restaurants with newer inspections of any type",
+                "Restaurants with newer eligible inspections",
+                "Newer inspections of any type",
+                "Newer eligible inspections"),
+    value = c(n_distinct(newer_inspections$camis), n_distinct(newer_eligible$camis),
+              nrow(newer_inspections), nrow(newer_eligible))
+  )
+}
+
+descriptive_summary <- tibble(
+  statistic = c("Total restaurants", "Inspection date range", "Mean inspection score",
+                "SD of inspection score", "Median inspection score", "IQR of inspection score",
+                "Minimum inspection score", "Maximum inspection score",
+                "Restaurants with at least one critical violation",
+                "Restaurants with valid coordinates and NTA"),
+  value = c(comma(total_restaurants),
+            paste(min(restaurant_latest$inspection_date), "to", max(restaurant_latest$inspection_date)),
+            number(score_summary$mean, accuracy = 0.01), number(score_summary$sd, accuracy = 0.01),
+            number(score_summary$median, accuracy = 0.01), number(score_summary$iqr, accuracy = 0.01),
+            number(score_summary$minimum, accuracy = 0.01), number(score_summary$maximum, accuracy = 0.01),
+            paste0(comma(critical_positive_n), " (", percent(critical_rate_known, accuracy = 0.1),
+                   " of known-status restaurants)"),
+            paste0(comma(geographic_eligible), " (",
+                   percent(geographic_eligible / total_restaurants, accuracy = 0.1), ")")),
+  denominator = c("All unique CAMIS", "All selected inspections",
+                  rep("Restaurants with non-missing score", 6),
+                  "Known Critical status denominator",
+                  "All restaurants; both valid coordinates and valid NTA"))
+```
+
+# Overview
+
+This report describes the unified cleaned datasets used for the project. The
+analysis is descriptive and uses one latest eligible graded inspection per
+CAMIS in `restaurant_latest`. It is not intended to represent every restaurant
+in New York City, and the results do not provide causal or food-poisoning risk
+inferences.
+
+# Dataset Characteristics
+
+The cleaned restaurant-level dataset contains `r comma(total_restaurants)`
+unique CAMIS values. The selected inspection dates range from
+`r min(restaurant_latest$inspection_date)` to `r max(restaurant_latest$inspection_date)`.
+The violation-level dataset contains `r comma(nrow(violations_latest))`
+distinct violation-code records from the selected inspections.
+
+```{r descriptive-summary}
+kable(descriptive_summary,
+      col.names = c("Statistic", "Value", "Denominator"),
+      caption = "Descriptive summary of the restaurant-level analysis dataset")
+```
+
+The grade, borough, inspection type, critical-count, and missing-value tables
+below use restaurants as the denominator unless otherwise stated.
+
+```{r grade-table}
+kable(grade_distribution |> mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Grade", "Restaurants", "Percent of restaurants"),
+      caption = "Restaurant grade distribution")
+```
+
+```{r borough-table}
+kable(borough_distribution |> mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Borough", "Restaurants", "Percent of non-missing boroughs"),
+      caption = "Restaurant borough distribution")
+```
+
+```{r inspection-type-table}
+kable(inspection_type_distribution |> mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Inspection type", "Restaurants", "Percent of restaurants"),
+      caption = "Selected inspection type distribution")
+```
+
+```{r missing-table}
+kable(missing_values |> mutate(missing_percent = percent(missing_percent, accuracy = 0.1)),
+      col.names = c("Variable", "Missing", "Denominator", "Missing percent"),
+      caption = "Missing values in key restaurant-level variables")
+```
+
+# Inspection Date Coverage
+
+Selected inspection dates are concentrated in the most recent years, but the
+date of the selected inspection still varies across restaurants. The reference
+date for the recency calculations is fixed at 2026-12-05.
+
+```{r date-year-table}
+kable(inspection_year_distribution |> mutate(percent = n / total_restaurants,
+                                             percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Selected inspection year", "Restaurants", "Percent of restaurants"),
+      caption = "Distribution of selected inspection years")
+```
+
+```{r date-year-plot}
+ggplot(inspection_year_distribution, aes(x = inspection_year, y = n)) +
+  geom_col(fill = "#2C7FB8", width = 0.7) +
+  geom_text(aes(label = comma(n)), vjust = -0.25, size = 3.2) +
+  scale_x_continuous(breaks = inspection_year_distribution$inspection_year) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Number of Restaurants by Selected Inspection Year",
+       x = "Selected inspection year", y = "Number of restaurants")
+```
+
+```{r recent-window-table}
+kable(recent_windows |> mutate(start_date = as.character(start_date),
+                               percent_of_full_sample = percent(percent_of_full_sample, accuracy = 0.1)),
+      col.names = c("Window", "Start date", "Restaurants", "Percent of full sample"),
+      caption = "Selected inspection recency using 2026-12-05 as the reference date")
+```
+
+The recent three-year subset contains `r comma(nrow(recent_3_year))` restaurants
+(`r percent(nrow(recent_3_year) / total_restaurants, accuracy = 0.1)` of the full
+sample). Its grade, score, and critical-status summaries are compared with the
+full sample below.
+
+```{r recent-comparison-table}
+kable(sample_comparison |>
+        mutate(across(c(mean_score, median_score), ~ number(.x, accuracy = 0.01)),
+               critical_percent_known_status = percent(critical_percent_known_status, accuracy = 0.1)),
+      col.names = c("Sample", "Restaurants", "Mean score", "Median score",
+                    "Known critical", "Known-status denominator", "Critical percent"),
+      caption = "Full sample versus recent three-year subset")
+```
+
+```{r recent-grade-table}
+kable(grade_comparison |> mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Sample", "Grade", "Restaurants", "Percent"),
+      caption = "Grade distribution in the full and recent three-year samples")
+```
+
+The recent subset is very similar in grade composition and critical-violation
+prevalence to the full sample, although it excludes the small group of
+restaurants whose selected inspections occurred before 2024.
+
+If the local inspection-level file is available, the following check compares
+all newer inspections with newer inspections that would have met the existing
+eligibility rules.
+
+```{r outdated-check-table}
+if (inspection_clean_available) {
+  kable(outdated_summary, col.names = c("Measure", "Count"),
+        caption = "Newer inspections relative to the selected inspection")
+} else {
+  cat("The local inspection-level file was not available for this check.")
+}
+```
+
+In the available local history, `r if (inspection_clean_available) n_distinct(newer_inspections$camis) else "the available file was not"` restaurants
+had a newer inspection of any type, but `r if (inspection_clean_available) n_distinct(newer_eligible$camis) else "the available file was not"` had a newer inspection that also met the existing Cycle Initial/Re-inspection and A/B/C eligibility rules. This means that old selected dates may reflect the eligibility definition, missing grades, or other inspection types rather than an absence of later inspection activity. A consumer-facing product should display inspection dates clearly and avoid implying that every selected record is a current assessment.
+
+# Grade Distribution
+
+This plot shows the composition of the restaurant-level dataset by official
+letter grade. Grade is treated as a categorical variable with the fixed order
+A, B, C.
+
+```{r grade-plot}
+ggplot(grade_distribution, aes(x = grade, y = n, fill = grade)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = comma(n)), vjust = -0.3, size = 3.8) +
+  scale_fill_manual(values = grade_colors, drop = FALSE) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Distribution of Restaurant Letter Grades",
+       x = "Letter grade", y = "Number of restaurants")
+```
+
+Grade A is the dominant category, while Grades B and C represent smaller
+subgroups. These proportions describe the selected latest eligible inspections
+and should not be interpreted as the grade distribution of all NYC restaurants.
+
+# Inspection Score Distribution
+
+Inspection scores are summarized with the same restaurant-level denominator as
+the grade distribution. The histogram retains the full observed score range,
+including extreme values.
+
+```{r score-plot}
+ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 5, boundary = 0, closed = "left",
+                 fill = "#2C7FB8", color = "white") +
+  scale_x_continuous(breaks = seq(0, 160, by = 20), limits = c(0, 160)) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Distribution of Inspection Scores",
+       x = "Inspection score", y = "Number of restaurants")
+```
+
+The score distribution is concentrated at lower values, with a smaller number
+of high-score observations. The six Grade-Score interval exceptions identified
+during validation were retained because official scores may be updated after
+administrative adjudication.
+
+The zoomed view below makes the concentration between 0 and 40 easier to read
+without removing the extreme scores from the full histogram.
+
+```{r score-zoom-plot}
+ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 2, boundary = 0, closed = "left",
+                 fill = "#2C7FB8", color = "white") +
+  scale_x_continuous(limits = c(0, 40), breaks = seq(0, 40, by = 5)) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Inspection Scores from 0 to 40",
+       x = "Inspection score", y = "Number of restaurants")
+```
+
+# Geographic Distribution
+
+This plot compares restaurants across the five valid NYC borough categories.
+Restaurants with missing or invalid borough values are excluded from this plot
+only; they remain in the dataset. Borough analysis requires valid borough
+information, so its denominator is the 21,050 restaurants with a valid borough.
+
+```{r borough-plot}
+ggplot(borough_distribution, aes(x = fct_reorder(boro, n), y = n)) +
+  geom_col(fill = "#2C7FB8", width = 0.7) +
+  geom_text(aes(label = comma(n)), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Number of Restaurants by Borough",
+       x = "Borough", y = "Number of restaurants")
+```
+
+Manhattan has the largest number of restaurants in the selected dataset,
+followed by Brooklyn and Queens. Staten Island has the smallest count. A total
+of 20 restaurants have missing or invalid borough information.
+
+Geographic eligibility depends on the analysis: neighborhood analyses require a
+valid NTA, while restaurant point maps require valid coordinates. These are not
+the same requirement, and missing geographic information does not remove a
+restaurant from non-geographic analyses.
+
+```{r geographic-table}
+kable(geographic_summary,
+      col.names = c("Analysis", "Eligible restaurants", "Denominator", "Rule"),
+      caption = "Geographic eligibility by analysis type")
+```
+
+# Critical Violation Overview
+
+Critical status is based on the selected inspection's violation information.
+An unknown status is kept separate from both the presence and absence of a
+critical violation.
+
+```{r critical-status-plot}
+critical_status_plot <- critical_status |>
+  count(critical_status, .drop = FALSE) |>
+  mutate(percent = n / total_restaurants)
+
+ggplot(critical_status_plot, aes(x = critical_status, y = n, fill = critical_status)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = paste0(comma(n), " (", percent(percent, accuracy = 0.1), ")")),
+            vjust = -0.3, size = 3.5) +
+  scale_fill_manual(values = c("At least one critical violation" = "#D95F02",
+                               "No known critical violation" = "#1B9E77",
+                               "Unknown" = "#999999"), drop = FALSE) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Overall Critical Violation Status", x = NULL,
+       y = "Number of restaurants") +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))
+```
+
+`r percent(critical_rate_known, accuracy = 0.1)` of restaurants with a known
+Critical status have at least one known critical violation in their selected
+inspection. No restaurant in the
+final latest-eligible dataset has an unknown critical status, but unknown
+statuses remain possible in the broader inspection-level cleaned data. A
+non-missing `has_critical` value does not by itself imply that every
+violation-level Critical Flag is complete; `n_critical_complete` records
+whether the full Critical Flag information is available.
+
+```{r critical-count-table}
+kable(critical_count_distribution |> mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c("Known critical violation count", "Restaurants", "Percent of restaurants"),
+      caption = "Distribution of known critical violation counts per restaurant")
+```
+
+```{r critical-count-plot}
+ggplot(critical_count_plot, aes(x = critical_count_group, y = n_restaurants)) +
+  geom_col(fill = "#D95F02", width = 0.7) +
+  geom_text(aes(label = comma(n_restaurants)), vjust = -0.25, size = 3.5) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Distribution of Critical Violation Counts per Restaurant",
+       x = "Known critical violation codes", y = "Number of restaurants")
+```
+
+Most restaurants have one or two known critical violation codes; the plot groups
+five or more into one display category, while the table retains the complete
+count distribution. These are descriptive inspection patterns and are not
+estimates of food-poisoning probability.
+
+# Cuisine Distribution
+
+The following plot shows the ten most common non-missing cuisine categories in
+the restaurant-level dataset. Percentages are calculated using all restaurants
+with a non-missing cuisine value.
+
+```{r cuisine-plot}
+ggplot(top_cuisine, aes(x = cuisine_description, y = n)) +
+  geom_col(fill = "#756BB1", width = 0.7) +
+  geom_text(aes(label = comma(n)), hjust = -0.15, size = 3.2) +
+  coord_flip() +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Top 10 Cuisine Types", x = "Cuisine type", y = "Number of restaurants")
+```
+
+The cuisine distribution is concentrated in a few common categories, with the
+remaining restaurants spread across many less common cuisine types. Cuisine is
+descriptive here and is not used to make causal comparisons.
+
+# Key Findings
+
+- The analysis dataset contains one latest eligible graded inspection for each
+  of `r comma(total_restaurants)` unique CAMIS values.
+- Grade A accounts for `r percent(sum(restaurant_latest$grade == "A") / total_restaurants, accuracy = 0.1)` of the sample, while B and C account for `r percent(sum(restaurant_latest$grade == "B") / total_restaurants, accuracy = 0.1)` and `r percent(sum(restaurant_latest$grade == "C") / total_restaurants, accuracy = 0.1)`, respectively. This imbalance motivates RQ2's within-grade comparisons rather than treating the three grades as equally common.
+- The mean score is `r number(score_summary$mean, accuracy = 0.01)` and the median is `r number(score_summary$median, accuracy = 0.01)`; the maximum of `r score_summary$maximum` reflects a small upper tail.
+- Manhattan contributes `r comma(max(borough_distribution$n))` restaurants among records with a valid borough, while Staten Island contributes `r comma(min(borough_distribution$n))`.
+- `r comma(critical_positive_n)` restaurants have at least one known critical violation, or `r percent(critical_rate_known, accuracy = 0.1)` of restaurants with known Critical status.
+- Borough, NTA, and point-map analyses use different eligibility rules: `r comma(borough_eligible)` valid boroughs, `r comma(nta_eligible)` valid NTAs, and `r comma(coordinate_eligible)` valid coordinate pairs.
+
+# Data Limitations
+
+- The unit of analysis is the latest eligible graded inspection per CAMIS, not
+  every NYC restaurant or every historical inspection.
+- The source data are inspection- and violation-level records. Counts are based
+  on distinct violation codes within the selected inspection and do not add or
+  average repeated inspection scores.
+- Missing NTA, coordinates, borough, and other variables are retained and are
+  reported explicitly.
+- Borough comparisons exclude the 20 records with invalid or missing boroughs.
+- Six Grade-Score interval discrepancies were retained. They may reflect
+  administrative adjudication, but this analysis does not confirm the cause.
+- Selected inspections have different dates. Although the local history check
+  found no newer eligible A/B/C Cycle inspection for the selected restaurants,
+  3,981 restaurants had a newer inspection of some other type or grade status.
+  A consumer-facing product should show the inspection date clearly and avoid
+  implying that every selected record is current.
+- No causal inference, food-poisoning risk estimate, spatial boundary join, or
+  formal research-question analysis is performed in this EDA report.
