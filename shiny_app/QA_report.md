@@ -78,13 +78,78 @@ not been deployed externally.
 
 ## Remaining limitations
 
-The Compare Restaurants tab remains a placeholder. Exact 1440 x 900 and
-768 x 1024 viewport tests, browser console inspection, and a fully committed
-date-picker interaction were not completed with the available browser-control
-surface. The neighborhood layer intentionally remains full-sample and does not
-change with restaurant filters.
+The Explore Map's exact 1440 x 900 and 768 x 1024 viewport tests, browser
+console inspection, and a fully committed date-picker interaction were not
+completed with the available browser-control surface. The neighborhood layer
+intentionally remains full-sample and does not change with restaurant filters.
 
 The approximately 0.07-second HTTP response previously measured is only the
 local HTML response time. It is not the complete browser map-loading time,
 which also includes Shiny initialization, Leaflet rendering, marker clustering,
 and OpenStreetMap tile requests.
+
+## Restaurant Comparison QA
+
+Phase 6 QA was performed after implementing the comparison page. Results below
+distinguish browser interaction tests, independent R validation, and static
+code review.
+
+| Test item | Evidence type | Actual result | Status |
+|---|---|---|---|
+| Comparison page and horizontal navigation | Browser | Compare Restaurants opens and Explore Map remains available | PASS |
+| Server-side searchable selectors | Browser | Restaurant-name search selected RUINAS DE COPAN and ROKA MODERN MEDITERRANEAN | PASS |
+| CAMIS/search labels | Browser + R validation | Selected records showed CAMIS 41470237 and 50122743; exact pair verified in RDS data | PASS |
+| Same-grade, same-score example | Browser + R validation | Both Grade A, score 5; inspection dates 2026-11-30 and 2026-02-04; critical counts 0 and 2 | PASS |
+| Inspection-ID violation matching | Browser + R validation | Pair displayed the expected 04L/04M critical records and 09C/10F non-critical records | PASS |
+| Complete violation descriptions | Browser | Full original descriptions displayed in the comparison table | PASS |
+| Comparison summary interpretation | Browser | Same grade/score and different critical counts were stated without causal or safety claims | PASS |
+| Swap Restaurants | Browser | Restaurant 1 and Restaurant 2 cards and tables exchanged correctly | PASS |
+| Reset Comparison | Browser | Both selections cleared and empty-state message displayed | PASS |
+| Label dictionary join cardinality | R validation | 51,449 rows before and after the label join; no original descriptions lost | PASS |
+| Restaurant and inspection uniqueness | R validation | 21,070 unique CAMIS; exact inspection IDs used for comparison lookup | PASS |
+| Explore Map default regression | Browser | 21,070 matching restaurants, 20,601 valid coordinates, 84.3% prevalence, median score 11 | PASS |
+| Explore Map map availability | Browser | Leaflet map and OSM-backed map controls remained available after returning from comparison page | PASS |
+| Compare-page browser console | Browser | Console logs were not exposed by the current browser-control surface | NOT TESTED |
+| Exact responsive viewport measurements | Browser | Exact 1440 x 900, 768 x 1024, and 390 x 844 measurements were not repeated in this phase | NOT TESTED |
+
+Phase 6 result: 13 PASS, 0 FAIL, and 2 NOT TESTED. Static code review also
+confirmed HTML escaping, NA-aware display, relative paths, and no changes to
+cleaned datasets. The Explore Map's earlier QA counts remain recorded above.
+
+## Comparison UI Targeted QA
+
+The comparison page was then checked for consumer readability and information
+presentation. The branch remained `restaurant-comparison`.
+
+| Test item | Actual result | Status |
+|---|---|---|
+| Full-width selectors and compact toolbar | Two six-column searchable inputs align with the cards; examples, swap, and reset form one compact toolbar | PASS |
+| Restaurant cards | Actual restaurant names are primary headings; role labels are secondary; cards remain equal-width | PASS |
+| Grade styling and metrics | Grade A/B/C colors match Explore Map; metric is labeled `Recorded critical codes`; dates are visible | PASS |
+| Dynamic comparison headline | Score-six pair displayed “Same grade. Same score. Different inspection findings.” | PASS |
+| Score-six numerical detail | China House and Ting Fai Cuisine both had 2 recorded violation codes; critical counts were 0 and 2 | PASS |
+| Score-six code set counts | Restaurant 1 only = 2, shared = 0, Restaurant 2 only = 2 | PASS |
+| Score-five example | RUINAS DE COPAN and ROKA MODERN MEDITERRANEAN loaded as Grade A, score 5 | PASS |
+| Score-seven example | RICHARD ROGERS THEATRE and BAR ASSOCIATION OF THE CITY OF NY KITCHEN loaded as Grade A, score 7 | PASS |
+| Missing-label distinction | Codes 10B and 10F display as recorded Non-critical with `Label unavailable`; original descriptions remain present | PASS |
+| Matrix labels | User-facing headers use Violation Code, Violation Type, restaurant names, Severity, and Original Description | PASS |
+| Original descriptions | All selected inspection rows, including non-critical records, remained visible in separate restaurant-specific table rows | PASS |
+| Empty/reset/duplicate states | Initial and reset states show the new prompt; one selection prompts for a second; same CAMIS remains rejected | PASS |
+| Example state synchronization | Manual pair changes clear a stale example label; swap preserves the actual comparison pair | PASS |
+| Explore Map regression | Existing default statistics and map page remained available after comparison changes | PASS |
+
+Targeted UI result: 13 PASS, 0 FAIL. The application was run locally and the
+browser output was inspected for all three example comparisons. No cleaned
+datasets, violation dictionary, or analysis files were modified.
+
+## Typography and Visual Hierarchy QA
+
+The Compare Restaurants page received a scoped typography pass. Reusable CSS
+classes now distinguish page titles, section headings, key findings, metric
+values, body text, table text, labels, and disclaimers. Score 6 was opened in
+the running app and the complete page hierarchy was checked. Score 5 and Score
+7 examples were also reopened, and the mobile CSS breakpoint was reviewed for
+stacked cards, statistics, and wrapped tables. No statistical or matching logic
+was changed.
+
+Result: PASS. Explore Map styling and default statistics remained unchanged.

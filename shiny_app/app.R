@@ -69,9 +69,56 @@ restaurant_popup <- function(x) {
          "Critical status: ", critical_text)
 }
 
+comparison_labels <- restaurant_latest |>
+  mutate(label = paste0(dba, " | ", pmap_chr(list(building, street, zipcode),
+                                             ~ paste(na.omit(c(..1, ..2, ..3)), collapse = " ")), " | ",
+                        coalesce(boro, "Borough unavailable"), " | CAMIS ", camis)) |>
+  pull(label)
+comparison_choices <- setNames(restaurant_latest$camis, comparison_labels)
+
+comparison_violations <- function(inspection_id) {
+  violations_latest |>
+    filter(inspection_id == !!inspection_id) |>
+    left_join(violation_labels, by = "violation_code") |>
+    transmute(violation_code, critical_flag, short_label,
+              violation_description)
+}
+
+violation_severity <- function(x) {
+  case_when(is.na(x) ~ "Unknown / Unavailable", x == "Critical" ~ "Critical",
+            TRUE ~ "Non-critical")
+}
+
+violation_type <- function(label, description) {
+  case_when(!is.na(label) ~ label,
+            !is.na(description) ~ "Label unavailable",
+            TRUE ~ "Unknown / Unavailable")
+}
+
+critical_status_label <- function(x) {
+  if (is.na(x)) "Unknown" else if (x) "At least one recorded" else "None recorded"
+}
+
+comparison_card <- function(x, number) {
+  tags$div(class = "comparison-card", h3(paste0("Restaurant ", number)),
+           h4(class = "restaurant-name", htmlEscape(x$dba)),
+           tags$div(class = "comparison-highlight",
+                    tags$div(tags$span(class = "comparison-label", "Grade"), tags$strong(class = paste0("grade-value grade-", x$grade), htmlEscape(x$grade))),
+                    tags$div(tags$span(class = "comparison-label", "Score"), tags$strong(class = "metric-value", x$score)),
+                    tags$div(tags$span(class = "comparison-label", "Recorded critical codes"), tags$strong(class = "metric-value", if_else(is.na(x$n_critical), "Unknown", as.character(x$n_critical)))),
+                    tags$div(tags$span(class = "comparison-label", "Inspection date"), tags$strong(format(x$inspection_date, "%Y-%m-%d")))),
+           tags$p(tags$strong("CAMIS: "), htmlEscape(x$camis),
+                  tags$br(), tags$strong("Address: "), htmlEscape(address_text(x)),
+                  tags$br(), tags$strong("Borough: "), htmlEscape(coalesce(x$boro, "Not available")),
+                  tags$br(), tags$strong("Cuisine: "), htmlEscape(coalesce(x$cuisine_description, "Not available")),
+                  tags$br(), tags$strong("Inspection type: "), htmlEscape(x$inspection_type),
+                  tags$br(), tags$strong("Recorded violation codes: "), x$n_violations,
+                  tags$br(), tags$strong("Critical status: "), critical_status_label(x$has_critical)))
+}
+
 ui <- navbarPage(
   title = "What's Behind the Grade?", id = "main_nav", inverse = TRUE,
-  header = tags$head(tags$style(HTML("body { background: #f4f6f8; color: #243447; } .navbar { background: #17324d; border: 0; border-radius: 0; margin-bottom: 0; } .navbar-brand, .navbar-nav > li > a { color: #ffffff !important; } .navbar-nav > .active > a, .navbar-nav > .active > a:hover { background: #2c7fb8 !important; } .app-shell { padding: 22px 26px 28px; } .summary-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 14px 16px; min-height: 86px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .summary-value { font-size: 23px; font-weight: 600; color: #17324d; line-height: 1.2; } .summary-label { color: #5b6770; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 7px; } .filter-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .filter-panel .form-group { margin-bottom: 14px; } .filter-panel .checkbox { margin-top: 8px; margin-bottom: 8px; } .map-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 8px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .map-panel .leaflet-container { border-radius: 6px; } .app-note { color: #5b6770; font-size: 12px; margin-top: 14px; } .details-panel { margin-top: 16px; } .restaurant-cluster { background: #5b6770; border: 2px solid #17324d; border-radius: 50%; color: white; text-align: center; font-weight: 700; line-height: 32px; width: 36px !important; height: 36px !important; } @media (max-width: 900px) { .app-shell { padding: 16px; } .summary-card { min-height: 78px; } }"))),
+  header = tags$head(tags$style(HTML("body { background: #f4f6f8; color: #243447; } .navbar { background: #17324d; border: 0; border-radius: 0; margin-bottom: 0; } .navbar-brand, .navbar-nav > li > a { color: #ffffff !important; } .navbar-nav > .active > a, .navbar-nav > .active > a:hover { background: #2c7fb8 !important; } .app-shell { padding: 22px 26px 28px; } .summary-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 14px 16px; min-height: 86px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .summary-value { font-size: 23px; font-weight: 600; color: #17324d; line-height: 1.2; } .summary-label { color: #5b6770; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 7px; } .filter-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .filter-panel .form-group { margin-bottom: 14px; } .filter-panel .checkbox { margin-top: 8px; margin-bottom: 8px; } .map-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 8px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .map-panel .leaflet-container { border-radius: 6px; } .app-note { color: #5b6770; font-size: 12px; margin-top: 14px; } .details-panel { margin-top: 16px; } .restaurant-cluster { background: #5b6770; border: 2px solid #17324d; border-radius: 50%; color: white; text-align: center; font-weight: 700; line-height: 32px; width: 36px !important; height: 36px !important; } .comparison-page { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; color: #243447; } .comparison-page h2 { color: #17324d; font-size: 31px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; } .comparison-intro { color: #4f5d66; font-size: 15px; line-height: 1.55; margin: 0 0 24px; } .comparison-page h3 { color: #17324d; font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e7eb; } .comparison-page h4 { font-weight: 600; } .comparison-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 12px; } .comparison-toolbar .form-group { margin-bottom: 0; } .comparison-toolbar .example-control { flex: 0 0 190px; } .comparison-toolbar .toolbar-button { flex: 0 0 150px; } .comparison-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 18px; min-height: 255px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .comparison-card h3 { color: #5b6770; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-top: 0; border-bottom: 0; padding-bottom: 0; } .comparison-card h4 { overflow-wrap: anywhere; font-size: 23px; color: #17324d; margin: 5px 0 12px; } .comparison-highlight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; } .comparison-highlight > div { background: #f0f4f8; border-radius: 6px; padding: 9px; } .comparison-label { display: block; color: #5b6770; font-size: 12px; font-weight: 500; text-transform: uppercase; margin-bottom: 4px; } .grade-value, .metric-value { font-size: 28px; font-weight: 700; } .grade-A { color: #2C7FB8; } .grade-B { color: #7FCDBB; } .grade-C { color: #D95F02; } .comparison-card > p, .comparison-section p { color: #39464f; font-size: 15px; font-weight: 400; line-height: 1.55; } .comparison-card > p strong { font-weight: 600; } .comparison-section { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 20px; margin-top: 20px; } .comparison-section h4.comparison-headline { color: #17324d; font-size: 19px; font-weight: 600; line-height: 1.4; margin: 6px 0 10px; } .comparison-section h3 + .comparison-headline:before { content: \"KEY FINDING\"; display: block; color: #2C7FB8; font-size: 12px; font-weight: 600; letter-spacing: .08em; margin-bottom: 6px; } .comparison-section .app-note { color: #6b747b; font-size: 13px; line-height: 1.45; margin-top: 14px; } .comparison-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; } .comparison-stat { background: #f0f4f8; border-radius: 6px; padding: 12px 14px; color: #5b6770; font-size: 13px; line-height: 1.4; } .comparison-stat strong { display: block; color: #17324d; font-size: 28px; font-weight: 700; margin-top: 4px; } .comparison-table { width: 100%; overflow-wrap: anywhere; } .comparison-table th, .comparison-table td { white-space: normal !important; vertical-align: top; } .comparison-section table { width: 100%; font-size: 14px; line-height: 1.55; } .comparison-section table th { font-weight: 600; color: #39464f; border-bottom: 1px solid #dce3ea; padding: 9px 8px; } .comparison-section table td { font-weight: 400; color: #39464f; border-top: 1px solid #edf0f2; padding: 9px 8px; } .comparison-section table td:nth-child(3), .comparison-section table td:nth-child(4) { color: #5b6770; } @media (max-width: 900px) { .app-shell { padding: 16px; } .summary-card { min-height: 78px; } .comparison-toolbar { display: block; } .comparison-toolbar > * { margin-bottom: 10px; } .comparison-toolbar .example-control, .comparison-toolbar .toolbar-button { width: 100%; } .comparison-highlight { grid-template-columns: repeat(2, 1fr); } .comparison-stat-row { grid-template-columns: 1fr; } .comparison-section { padding: 16px; } .comparison-section table { font-size: 13px; } }"))),
   tabPanel("Explore Map", div(class = "app-shell",
     fluidRow(
       column(3, div(class = "summary-card", div(class = "summary-label", "Matching restaurants"), div(class = "summary-value", textOutput("matching")))),
@@ -96,10 +143,201 @@ ui <- navbarPage(
              tags$p(class = "app-note", "Data snapshot: December 5, 2026. Each restaurant is represented by its latest eligible graded inspection. The selected inspection may not be the restaurant's most recent inspection of any type. Historical records do not establish current restaurant safety, and critical violation prevalence is not a food-poisoning probability."))
     )
   )),
-  tabPanel("Compare Restaurants", div(class = "app-shell", h3("Coming soon"), p("The restaurant comparison tool is planned for a later phase.")))
+  tabPanel("Compare Restaurants", div(class = "app-shell comparison-page",
+    h2("Compare Restaurants"),
+    p(class = "comparison-intro", "Explore how two selected inspections can have different findings, even when their letter grade or score is the same."),
+    fluidRow(
+      column(6, selectizeInput("restaurant1", "Restaurant 1", choices = NULL, options = list(placeholder = "Search name, CAMIS, address, or borough...", valueField = "value", labelField = "label", searchField = "label", maxOptions = 100))),
+      column(6, selectizeInput("restaurant2", "Restaurant 2", choices = NULL, options = list(placeholder = "Search name, CAMIS, address, or borough...", valueField = "value", labelField = "label", searchField = "label", maxOptions = 100)))
+    ),
+    div(class = "comparison-toolbar",
+      div(class = "example-control", selectInput("example_pair", "Example comparisons", choices = c("Select an example" = "", "Grade A, score 5" = "pair5", "Grade A, score 6" = "pair6", "Grade A, score 7" = "pair7"), selected = "")),
+      div(class = "toolbar-button", actionButton("swap_restaurants", "Swap Restaurants", class = "btn-primary", width = "100%")),
+      div(class = "toolbar-button", actionButton("reset_comparison", "Reset Comparison", width = "100%"))
+    ),
+    uiOutput("comparison_empty"),
+    fluidRow(column(6, uiOutput("restaurant1_card")), column(6, uiOutput("restaurant2_card"))),
+    uiOutput("comparison_summary"),
+    uiOutput("violation_comparison"),
+    tags$p(class = "app-note", "Data snapshot: December 5, 2026. Each restaurant is represented by its latest eligible graded inspection. The selected inspection may not be the restaurant's most recent inspection of any type. Example comparisons are deliberately selected illustrative examples, not random pairs or current restaurant safety assessments. Different inspection dates limit direct comparability. Recorded critical violations do not establish current restaurant safety and are not a food-poisoning probability.")
+  ))
 )
 
 server <- function(input, output, session) {
+  updateSelectizeInput(session, "restaurant1", choices = comparison_choices,
+                       selected = character(0), server = TRUE)
+  updateSelectizeInput(session, "restaurant2", choices = comparison_choices,
+                       selected = character(0), server = TRUE)
+
+  comparison_selection <- reactive({
+    first <- restaurant_latest |> filter(camis == input$restaurant1)
+    second <- restaurant_latest |> filter(camis == input$restaurant2)
+    list(first = first, second = second)
+  })
+
+  comparison_pair <- reactive({
+    selected <- comparison_selection()
+    if (!nrow(selected$first) || !nrow(selected$second) ||
+        selected$first$camis == selected$second$camis) return(NULL)
+    selected
+  })
+
+  output$comparison_empty <- renderUI({
+    selected <- comparison_selection()
+    if (!nrow(selected$first) && !nrow(selected$second)) {
+      return(tags$div(class = "comparison-section", p("Select two restaurants or choose an example comparison to get started.")))
+    }
+    if (!nrow(selected$first) || !nrow(selected$second)) {
+      return(tags$div(class = "comparison-section", p("Select a second restaurant to complete the comparison.")))
+    }
+    if (selected$first$camis == selected$second$camis) {
+      return(tags$div(class = "comparison-section", p("Please select two different restaurants.")))
+    }
+    NULL
+  })
+
+  output$restaurant1_card <- renderUI({
+    pair <- comparison_pair()
+    if (is.null(pair)) return(NULL)
+    comparison_card(pair$first, 1)
+  })
+
+  output$restaurant2_card <- renderUI({
+    pair <- comparison_pair()
+    if (is.null(pair)) return(NULL)
+    comparison_card(pair$second, 2)
+  })
+
+  output$comparison_summary <- renderUI({
+    pair <- comparison_pair()
+    if (is.null(pair)) return(NULL)
+    first_restaurant <- pair$first
+    second_restaurant <- pair$second
+    same_grade <- identical(as.character(first_restaurant$grade), as.character(second_restaurant$grade))
+    same_score <- identical(first_restaurant$score, second_restaurant$score)
+    different_critical <- !is.na(first_restaurant$n_critical) && !is.na(second_restaurant$n_critical) && first_restaurant$n_critical != second_restaurant$n_critical
+    headline <- if (same_grade && same_score && different_critical) {
+      "Same grade. Same score. Different inspection findings."
+    } else if (same_grade && same_score) {
+      "Same grade. Same score. Compare the recorded inspection details."
+    } else if (same_grade) {
+      "Same grade. Different inspection scores and findings."
+    } else {
+      "Different grades. Compare the recorded inspection details."
+    }
+    detail <- if (same_grade && same_score && first_restaurant$n_violations == second_restaurant$n_violations && different_critical) {
+      paste0("Both inspections recorded ", first_restaurant$n_violations, " violation codes, but the number of recorded critical codes differed.")
+    } else NULL
+    tags$div(class = "comparison-section", h3("Comparison summary"), h4(class = "comparison-headline", headline),
+             if (!is.null(detail)) p(detail),
+             p(class = "app-note", "These are selected inspection records, not a current restaurant safety assessment."))
+  })
+
+  comparison_tables <- reactive({
+    pair <- comparison_pair()
+    if (is.null(pair)) return(NULL)
+    first_restaurant <- pair$first
+    second_restaurant <- pair$second
+    first_v <- comparison_violations(pair$first$inspection_id)
+    second_v <- comparison_violations(pair$second$inspection_id)
+    all_codes <- sort(union(first_v$violation_code, second_v$violation_code))
+    first_matrix <- first_v |>
+      mutate(severity = violation_severity(critical_flag), type = violation_type(short_label, violation_description)) |>
+      group_by(violation_code) |>
+      summarise(restaurant1_status = paste(unique(severity), collapse = "; "),
+                violation_type_1 = paste(unique(type), collapse = "; "), .groups = "drop")
+    second_matrix <- second_v |>
+      mutate(severity = violation_severity(critical_flag), type = violation_type(short_label, violation_description)) |>
+      group_by(violation_code) |>
+      summarise(restaurant2_status = paste(unique(severity), collapse = "; "),
+                violation_type_2 = paste(unique(type), collapse = "; "), .groups = "drop")
+    code_table <- tibble(violation_code = all_codes) |>
+      left_join(first_matrix,
+                by = "violation_code") |>
+      left_join(second_matrix,
+                by = "violation_code") |>
+      mutate(violation_type = coalesce(violation_type_1, violation_type_2, "Unknown / Unavailable"),
+             restaurant1_status = coalesce(restaurant1_status, "Not recorded"),
+             restaurant2_status = coalesce(restaurant2_status, "Not recorded")) |>
+      select(violation_code, violation_type, restaurant1_status, restaurant2_status)
+    all_records <- bind_rows(
+      first_v |> mutate(restaurant = "Restaurant 1"),
+      second_v |> mutate(restaurant = "Restaurant 2")) |>
+      mutate(short_label = coalesce(short_label, "Label unavailable")) |>
+      select(restaurant, violation_code, critical_flag, short_label, violation_description)
+    list(code_table = code_table, all_records = all_records,
+         n_first_only = sum(all_codes %in% first_v$violation_code & !(all_codes %in% second_v$violation_code)),
+         n_shared = sum(all_codes %in% first_v$violation_code & all_codes %in% second_v$violation_code),
+         n_second_only = sum(!(all_codes %in% first_v$violation_code) & all_codes %in% second_v$violation_code),
+         first_name = first_restaurant$dba, second_name = second_restaurant$dba)
+  })
+
+  output$violation_comparison <- renderUI({
+    tables <- comparison_tables()
+    if (is.null(tables)) return(NULL)
+    tags$div(class = "comparison-section", h3("Shared and unique violation codes"),
+             div(class = "comparison-stat-row",
+                 div(class = "comparison-stat", tags$span("Codes recorded only for Restaurant 1"), tags$strong(tables$n_first_only)),
+                 div(class = "comparison-stat", tags$span("Shared violation codes"), tags$strong(tables$n_shared)),
+                 div(class = "comparison-stat", tags$span("Codes recorded only for Restaurant 2"), tags$strong(tables$n_second_only))),
+             tableOutput("comparison_codes"), h3("Complete recorded violation descriptions"),
+             tableOutput("all_violations"))
+  })
+
+  output$comparison_codes <- renderTable({
+    tables <- comparison_tables()
+    if (is.null(tables)) return(NULL)
+    out <- tables$code_table
+    names(out) <- c("Violation Code", "Violation Type", tables$first_name, tables$second_name)
+    out
+  }, striped = TRUE, bordered = FALSE, hover = TRUE, na = "Not recorded")
+
+  output$all_violations <- renderTable({
+    tables <- comparison_tables()
+    if (is.null(tables)) return(NULL)
+    out <- tables$all_records
+    out$restaurant <- ifelse(out$restaurant == "Restaurant 1", tables$first_name, tables$second_name)
+    names(out) <- c("Restaurant", "Violation Code", "Severity", "Violation Type", "Original Description")
+    out
+  }, striped = TRUE, bordered = FALSE, hover = TRUE, na = "Not available")
+
+  observeEvent(input$swap_restaurants, {
+    current1 <- input$restaurant1
+    current2 <- input$restaurant2
+    updateSelectizeInput(session, "restaurant1", choices = comparison_choices,
+                         selected = current2, server = TRUE)
+    updateSelectizeInput(session, "restaurant2", choices = comparison_choices,
+                         selected = current1, server = TRUE)
+  })
+
+  observeEvent(input$reset_comparison, {
+    updateSelectizeInput(session, "restaurant1", selected = character(0))
+    updateSelectizeInput(session, "restaurant2", selected = character(0))
+    updateSelectInput(session, "example_pair", selected = "")
+  })
+
+  comparison_examples <- list(
+    pair5 = c("41470237", "50122743"),
+    pair6 = c("50149513", "50009079"),
+    pair7 = c("40483597", "40391284"))
+
+  observeEvent(input$example_pair, {
+    if (!is.null(input$example_pair) && input$example_pair %in% names(comparison_examples)) {
+      updateSelectizeInput(session, "restaurant1", choices = comparison_choices,
+                           selected = comparison_examples[[input$example_pair]][1], server = TRUE)
+      updateSelectizeInput(session, "restaurant2", choices = comparison_choices,
+                           selected = comparison_examples[[input$example_pair]][2], server = TRUE)
+    }
+  })
+
+  observeEvent(list(input$restaurant1, input$restaurant2), {
+    current <- sort(c(input$restaurant1, input$restaurant2))
+    matches_example <- any(vapply(comparison_examples, function(x) identical(sort(x), current), logical(1)))
+    if (!matches_example && !is.null(input$example_pair) && nzchar(input$example_pair)) {
+      updateSelectInput(session, "example_pair", selected = "")
+    }
+  }, ignoreInit = TRUE)
+
   filtered_restaurants <- reactive({
     data <- restaurant_latest
     if (input$boro != "All") data <- data |> filter(boro == input$boro)
