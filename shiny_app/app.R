@@ -167,39 +167,38 @@ explorer_hover <- function(code, area, affected, eligible, prevalence) {
          "Prevalence: ", explorer_percent(prevalence))
 }
 
-critical_explorer_tab <- function() {
-  tabPanel("Critical Violation Explorer", div(class = "app-shell comparison-page",
-    h2("Critical Violation Explorer"),
-    fluidRow(
-      column(3, div(class = "filter-panel",
-        selectInput("ce_borough", "Borough", c("All boroughs" = "", explorer_boroughs)),
-        selectInput("ce_grade", "Grade", c("All grades" = "", "A", "B", "C")),
-        selectizeInput("ce_code", "Violation type",
+critical_explorer_panel <- function() {
+  tags$div(class = "comparison-page analysis-explorer", id = "rq3-explorer",
+    tags$h3(class = "analysis-explorer-title", "Critical Violation Explorer"),
+    div(class = "filter-panel",
+      fluidRow(
+        column(4, selectInput("ce_borough", "Borough", c("All boroughs" = "", explorer_boroughs))),
+        column(3, selectInput("ce_grade", "Grade", c("All grades" = "", "A", "B", "C"))),
+        column(5, selectizeInput("ce_code", "Violation type",
           choices = c("All critical codes" = "", setNames(
             explorer_descriptions$violation_code,
             paste(explorer_descriptions$violation_code,
                   str_trunc(explorer_descriptions$description, 75), sep = " — ")
           )),
-          options = list(allowEmptyOption = TRUE)),
-        tags$small("Percentages use all matching restaurants with known critical status. Hover for exact counts and an original inspection description for the code.")
-      )),
-      column(9,
-        div(class = "comparison-section",
-          h3(textOutput("ce_rank_title", inline = TRUE)),
-          plotly::plotlyOutput("ce_top", height = "390px"),
-          uiOutput("ce_top_analysis")),
-        div(class = "comparison-section",
-          h3("Prevalence by borough"),
-          plotly::plotlyOutput("ce_heatmap", height = "330px"),
-          uiOutput("ce_heatmap_analysis")),
-        div(class = "comparison-section",
-          h3(textOutput("ce_map_title", inline = TRUE)),
-          leafletOutput("ce_map", height = "490px"),
-          tags$p(class = "app-note", "The map uses 2010 Neighborhood Tabulation Areas. Areas without eligible restaurants are gray. Compare small denominators with care."),
-          uiOutput("ce_map_analysis"))
-      )
+          options = list(allowEmptyOption = TRUE, placeholder = "All critical codes")))
+      ),
+      tags$small("Percentages use all matching restaurants with known critical status. Hover for exact counts and an original inspection description for the code.")
+    ),
+    div(class = "comparison-section",
+      h4(textOutput("ce_rank_title", inline = TRUE)),
+      plotly::plotlyOutput("ce_top", height = "390px"),
+      uiOutput("ce_top_analysis")),
+    div(class = "comparison-section",
+      h4("Prevalence by borough"),
+      plotly::plotlyOutput("ce_heatmap", height = "330px"),
+      uiOutput("ce_heatmap_analysis")),
+    div(class = "comparison-section",
+      h4(textOutput("ce_map_title", inline = TRUE)),
+      leafletOutput("ce_map", height = "490px"),
+      tags$p(class = "app-note", "The map uses 2010 Neighborhood Tabulation Areas. Areas without eligible restaurants are gray. Compare small denominators with care."),
+      uiOutput("ce_map_analysis")
     )
-  ))
+  )
 }
 
 bind_critical_explorer <- function(input, output) {
@@ -436,8 +435,7 @@ bind_critical_explorer <- function(input, output) {
 
 welcome_destinations <- c(
   welcome_map = "Explore Map",
-  welcome_compare = "Compare Restaurants",
-  welcome_violations = "Critical Violation Explorer"
+  welcome_compare = "Compare Restaurants"
 )
 
 welcome_title_line <- function(words) {
@@ -451,8 +449,8 @@ welcome_title_line <- function(words) {
     }))
 }
 
-welcome_link <- function(id, title, description) {
-  actionLink(id, class = "welcome-project-link", label = tagList(
+welcome_link <- function(id, title, description, onclick = NULL) {
+  actionLink(id, class = "welcome-project-link", onclick = onclick, label = tagList(
     tags$span(class = "welcome-project-name", title),
     tags$span(class = "welcome-project-note", description),
     tags$span(class = "welcome-arrow", `aria-hidden` = "true", "↗")
@@ -490,7 +488,13 @@ welcome_tab <- function() {
             welcome_link("welcome_compare", "Compare Restaurants",
                          "Compare what inspectors found at two restaurants, even when their grades match."),
             welcome_link("welcome_violations", "Critical Violation Explorer",
-                         "See the most common codes and where each violation was recorded.")
+                         "See the most common codes and where each violation was recorded.",
+                         onclick = paste(
+                           "$('a[data-value=\"Analysis\"]').tab('show');",
+                           "window.requestAnimationFrame(function() {",
+                           "document.getElementById('rq3-explorer').scrollIntoView({block: 'start'});",
+                           "}); return false;"
+                         ))
           )
         ),
         tags$section(class = "welcome-team", `aria-labelledby` = "welcome-team",
@@ -526,29 +530,51 @@ report_document <- function(file, id, title) {
   )
 }
 
+analysis_section_ids <- c(
+  "Analysis population" = "analysis-population-and-outcomes",
+  "RQ1 · Geographic patterns" = "rq1.-how-does-recorded-critical-violation-prevalence-vary-across-nyc",
+  "RQ2 · Within-grade differences" = "rq2.-how-much-do-recorded-findings-vary-within-the-same-grade",
+  "RQ3 · Critical violation types" = "rq3.-which-critical-violation-types-were-most-common",
+  "Interactive tools" = "interactive-tools",
+  "Discussion" = "discussion",
+  "Limitations" = "limitations"
+)
+analysis_rq3_id <- unname(analysis_section_ids[[4]])
+
 analysis_sidebar <- function() {
-  sections <- c(
-    "Analysis population" = "analysis-population-and-outcomes",
-    "RQ1 · Geographic patterns" = "rq1.-how-does-recorded-critical-violation-prevalence-vary-across-nyc",
-    "RQ2 · Within-grade differences" = "rq2.-how-much-do-recorded-findings-vary-within-the-same-grade",
-    "RQ3 · Critical violation types" = "rq3.-which-critical-violation-types-were-most-common",
-    "Interactive tools" = "interactive-tools",
-    "Discussion" = "discussion",
-    "Limitations" = "limitations"
-  )
-  tags$nav(class = "filter-panel", `aria-label` = "Analysis sections",
-    style = "position: sticky; top: 20px; margin-bottom: 16px;",
-    tags$h2(style = "font-size: 19px; margin: 0 0 10px;", "On this page"),
+  tags$nav(class = "filter-panel analysis-sidebar", `aria-label` = "Analysis sections",
+    tags$h2("On this page"),
     tags$ul(class = "nav nav-pills nav-stacked",
-      lapply(names(sections), function(label) {
-        section <- sections[[label]]
-        tags$li(tags$a(href = paste0("additional-analysis.html#", section),
-          target = "analysis-document", `data-section` = section,
-          onclick = paste(
-            "var target = document.getElementById('analysis-document').contentDocument.getElementById(this.dataset.section);",
-            "if (target) { target.scrollIntoView({block: 'start'}); return false; }"
-          ), label))
+      lapply(names(analysis_section_ids), function(label) {
+        tags$li(tags$a(href = paste0("#", analysis_section_ids[[label]]), label))
       })
+    )
+  )
+}
+
+analysis_tab <- function() {
+  # Reuse the knit report markup and images without its standalone page chrome.
+  report <- xml2::read_html(file.path(project_root, "shiny_app", "www", "additional-analysis.html"))
+  sections <- lapply(unname(analysis_section_ids), function(id) {
+    node <- xml2::xml_find_first(report, sprintf("//div[@id='%s']", id))
+    stopifnot(!inherits(node, "xml_missing"))
+    is_rq3 <- identical(id, analysis_rq3_id)
+    if (is_rq3) {
+      xml2::xml_remove(xml2::xml_find_all(node, "./div[@class='figure']"))
+    }
+    tags$section(id = id,
+      HTML(paste(as.character(xml2::xml_children(node)), collapse = "\n")),
+      if (is_rq3) critical_explorer_panel()
+    )
+  })
+  tabPanel("Analysis",
+    tags$head(tags$link(rel = "stylesheet", href = "analysis.css")),
+    tags$main(class = "app-shell analysis-layout",
+      analysis_sidebar(),
+      tags$article(class = "analysis-chapter",
+        tags$h1("Additional Analysis & Discussion"),
+        sections
+      )
     )
   )
 }
@@ -599,18 +625,7 @@ ui <- navbarPage(
     uiOutput("violation_comparison"),
     tags$p(class = "app-note", "Data snapshot: December 5, 2026. Each restaurant is represented by its latest eligible graded inspection. The selected inspection may not be the restaurant's most recent inspection of any type. Example comparisons are deliberately selected illustrative examples, not random pairs or current restaurant safety assessments. Different inspection dates limit direct comparability. Recorded critical violations do not establish current restaurant safety and are not a food-poisoning probability.")
   )),
-  critical_explorer_tab(),
-  tabPanel("Analysis",
-    tags$main(class = "app-shell", style = "max-width: 1350px; margin: 0 auto;",
-      fluidRow(
-        tags$div(class = "col-sm-4 col-md-3",
-          style = "position: sticky; top: 20px;", analysis_sidebar()),
-        tags$div(class = "col-sm-8 col-md-9",
-          report_document("additional-analysis.html", "analysis-document",
-                          "Additional Analysis and Discussion"))
-      )
-    )
-  ),
+  analysis_tab(),
   tabPanel("Final Report",
     tags$main(class = "app-shell", style = "max-width: 1120px; margin: 0 auto;",
       report_document("final-report.html", "final-report-document", "Team Final Report")
