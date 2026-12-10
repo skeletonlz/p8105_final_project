@@ -1,12 +1,11 @@
 ---
-title: "What's Behind the Grade?"
-author: "Xinying Zou, Chen Li, Rachel Liu, Fan Bu, and Yihui Luo"
+title: "Additional Analysis & Discussion"
+subtitle: "What's Behind the Grade?"
 output:
   html_document:
     toc: true
 params:
   project_dir: "."
-  include_data_eda: true
 ---
 
 ```{r setup, include=FALSE}
@@ -97,16 +96,9 @@ recent_top <- slice_head(rank_codes(recent), n = 10)
 code06c <- filter(borough_codes, violation_code == "06C")
 ```
 
-```{r team-data-eda, results='asis', eval=params$include_data_eda}
-eda <- readLines(file.path(params$project_dir, "data_eda_draft.md"), warn = FALSE)
-score_figure <- normalizePath(file.path(params$project_dir, "inspection_scores.png"))
-eda <- sub("(inspection_scores.png)", paste0("(<", score_figure, ">)"), eda, fixed = TRUE)
-cat(eda, sep = "\n")
-```
-
 ## Analysis population and outcomes
 
-We used the cleaned dataset described in Data & Exploratory Analysis, with one latest eligible graded inspection per restaurant (CAMIS). The primary outcome was whether that inspection recorded at least one critical violation. Prevalence uses restaurants with known status as the denominator. For a specific code, the numerator counts unique restaurants whose selected inspection recorded that code. Restaurants with known status remain in the denominator even when they have no recorded critical violations. A sensitivity analysis restricted the same selected inspections to December 5, 2023 through December 5, 2026.
+We used the team's cleaned dataset, with one latest eligible graded inspection per restaurant (CAMIS). The primary outcome was whether that inspection recorded at least one critical violation. Prevalence uses restaurants with known status as the denominator. For a specific code, the numerator counts unique restaurants whose selected inspection recorded that code. Restaurants with known status remain in the denominator even when they have no recorded critical violations. A sensitivity analysis restricted the same selected inspections to December 5, 2023 through December 5, 2026, retaining `r comma(nrow(recent))` restaurants with known status.
 
 ## RQ1. How does recorded critical violation prevalence vary across NYC?
 
@@ -194,4 +186,4 @@ This cross-sectional analysis uses the latest eligible graded inspection per res
 
 Geographic comparisons exclude restaurants without the relevant location identifiers. The NTA sample threshold improves the readability of the map and omits some smaller groups. Estimates near the threshold and extreme ranks can still be sensitive to a few records. Borough Wilson intervals summarize binomial uncertainty and do not adjust for spatial dependence or differences in restaurant composition. Codes can have more than one source description, and restaurants may contribute to multiple codes. The underlying code descriptions and exact denominators should accompany interactive comparisons.
 
-<!-- Integration: place these sections after the existing Data & Exploratory Analysis chapter. Retain the existing data-source and cleaning text there. Use the final report's table/figure numbering and link the team's actual app destination once available. Evidence: geographic_analysis.Rmd / .html, within_grade_analysis.Rmd / .html, violation_analysis.Rmd / .html, shiny_app/app.R, shiny_app/README.md, and shiny_app/QA_report.md. -->
+<!-- Final report integration handoff: insert this chapter after the team's Data & Exploratory Analysis. Keep the shared data-source and cleaning material in that chapter. Use the final report's figure and table numbering. Keep the implemented Explorer in Interactive Tools and label Within-Grade Explorer as future work. Analysis sources: geographic_analysis.Rmd / .html, within_grade_analysis.Rmd / .html, and violation_analysis.Rmd / .html. App references: shiny_app/app.R, shiny_app/README.md, and shiny_app/QA_report.md. -->
