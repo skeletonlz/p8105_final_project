@@ -116,6 +116,209 @@ comparison_card <- function(x, number) {
                   tags$br(), tags$strong("Critical status: "), critical_status_label(x$has_critical)))
 }
 
+explorer_boroughs <- sort(unique(na.omit(restaurant_latest$boro)))
+explorer_cohort <- restaurant_latest |>
+  filter(!is.na(has_critical)) |>
+  select(camis, inspection_id, boro, grade, nta, valid_nta)
+
+explorer_records <- violations_latest |>
+  filter(critical_flag == "Critical", !is.na(violation_code), violation_code != "") |>
+  select(camis, inspection_id, violation_code, violation_description) |>
+  semi_join(explorer_cohort, by = c("camis", "inspection_id"))
+
+explorer_descriptions <- explorer_records |>
+  group_by(violation_code) |>
+  summarise(description = first(violation_description[
+    !is.na(violation_description) & nzchar(violation_description)
+  ], default = "Description unavailable"), .groups = "drop") |>
+  arrange(violation_code)
+
+explorer_records <- explorer_records |>
+  distinct(camis, inspection_id, violation_code)
+
+explorer_percent <- function(x) {
+  if_else(is.na(x), "Unavailable", scales::percent(x, accuracy = 0.1))
+}
+
+explorer_hover <- function(code, area, affected, eligible, prevalence) {
+  description <- explorer_descriptions$description[
+    match(code, explorer_descriptions$violation_code)
+  ]
+  description <- gsub("\n", "<br>", htmlEscape(str_wrap(description, width = 55)), fixed = TRUE)
+  paste0("<b>", htmlEscape(area), "</b><br>",
+         "Code: ", htmlEscape(code), "<br>", description, "<br>",
+         "Affected restaurants: ", scales::comma(affected), "<br>",
+         "Eligible restaurants (denominator): ", scales::comma(eligible), "<br>",
+         "Prevalence: ", explorer_percent(prevalence))
+}
+
+critical_explorer_tab <- function() {
+  tabPanel("Critical Violation Explorer", div(class = "app-shell comparison-page",
+    h2("Critical Violation Explorer"),
+    fluidRow(
+      column(3, div(class = "filter-panel",
+        selectInput("ce_borough", "Borough", c("All boroughs" = "", explorer_boroughs)),
+        selectInput("ce_grade", "Grade", c("All grades" = "", "A", "B", "C")),
+        selectizeInput("ce_code", "Violation type",
+          choices = c("All critical codes" = "", setNames(
+            explorer_descriptions$violation_code,
+            paste(explorer_descriptions$violation_code,
+                  str_trunc(explorer_descriptions$description, 75), sep = " — ")
+          )),
+          options = list(allowEmptyOption = TRUE)),
+        tags$small("Percentages use all matching restaurants with known critical status. Hover for exact counts and an original inspection description for the code.")
+      )),
+      column(9,
+        div(class = "comparison-section",
+          h3(textOutput("ce_rank_title", inline = TRUE)),
+          plotly::plotlyOutput("ce_top", height = "390px")),
+        div(class = "comparison-section",
+          h3("Prevalence by borough"),
+          plotly::plotlyOutput("ce_heatmap", height = "330px")),
+        div(class = "comparison-section",
+          h3(textOutput("ce_map_title", inline = TRUE)),
+          leafletOutput("ce_map", height = "490px"),
+          tags$p(class = "app-note", "The map uses 2010 Neighborhood Tabulation Areas. Areas without eligible restaurants are gray. Compare small denominators with care."))
+      )
+    )
+  ))
+}
+
+bind_critical_explorer <- function(input, output) {
+  eligible <- reactive({
+    data <- explorer_cohort
+    if (isTruthy(input$ce_borough)) data <- filter(data, boro == input$ce_borough)
+    if (isTruthy(input$ce_grade)) data <- filter(data, grade == input$ce_grade)
+    data
+  })
+
+  records <- reactive({
+    inner_join(explorer_records, eligible(), by = c("camis", "inspection_id"))
+  })
+
+  ranking <- reactive({
+    code <- input$ce_code
+    if (isTruthy(code)) {
+      req(code %in% explorer_descriptions$violation_code)
+      affected <- n_distinct(records()$camis[records()$violation_code == code])
+      result <- tibble(violation_code = code, affected = affected)
+    } else {
+      result <- records() |>
+        summarise(affected = n_distinct(camis), .by = violation_code) |>
+        arrange(desc(affected), violation_code) |>
+        slice_head(n = 10)
+    }
+    result |>
+      mutate(eligible = nrow(eligible()),
+             prevalence = if_else(eligible > 0, affected / eligible, NA_real_))
+  })
+
+  borough_summary <- reactive({
+    codes <- ranking()$violation_code
+    boroughs <- if (isTruthy(input$ce_borough)) input$ce_borough else explorer_boroughs
+    expand_grid(boro = boroughs, violation_code = codes) |>
+      left_join(count(eligible(), boro, name = "eligible"), by = "boro") |>
+      left_join(
+        records() |> summarise(affected = n_distinct(camis), .by = c(boro, violation_code)),
+        by = c("boro", "violation_code")
+      ) |>
+      mutate(eligible = coalesce(eligible, 0L), affected = coalesce(affected, 0L),
+             prevalence = if_else(eligible > 0, affected / eligible, NA_real_))
+  })
+
+  map_code <- reactive({
+    validate(need(nrow(ranking()) > 0, "No critical codes were recorded for these filters."))
+    ranking()$violation_code[[1]]
+  })
+
+  neighborhood_summary <- reactive({
+    code <- map_code()
+    nta_boundaries |>
+      left_join(eligible() |> filter(valid_nta) |> count(nta, name = "eligible"),
+                by = c("ntacode" = "nta")) |>
+      left_join(
+        records() |> filter(valid_nta, violation_code == code) |>
+          summarise(affected = n_distinct(camis), .by = nta),
+        by = c("ntacode" = "nta")
+      ) |>
+      mutate(eligible = coalesce(eligible, 0L), affected = coalesce(affected, 0L),
+             prevalence = if_else(eligible > 0, affected / eligible, NA_real_),
+             hover = explorer_hover(code, paste(ntaname, boro_name, sep = " · "),
+                                    affected, eligible, prevalence))
+  })
+
+  output$ce_rank_title <- renderText({
+    if (isTruthy(input$ce_code)) "Selected critical violation" else "Top 10 critical violations"
+  })
+
+  output$ce_map_title <- renderText({
+    paste0("NYC neighborhoods · ", map_code(),
+           if (!isTruthy(input$ce_code)) " (most frequent under current filters)")
+  })
+
+  output$ce_top <- plotly::renderPlotly({
+    validate(need(nrow(eligible()) > 0, "No eligible restaurants match these filters."))
+    data <- ranking()
+    validate(need(nrow(data) > 0, "No critical codes were recorded for these filters."))
+    data$hover <- explorer_hover(data$violation_code, "Current selection",
+                                 data$affected, data$eligible, data$prevalence)
+    data$display <- paste0(scales::percent(data$prevalence, accuracy = 0.1),
+                           " · ", scales::comma(data$affected))
+    plotly::plot_ly(data, x = ~prevalence, y = ~violation_code, type = "bar",
+                    orientation = "h", marker = list(color = "#2C7FB8"),
+                    hovertext = ~hover, hoverinfo = "text", text = ~display,
+                    textposition = "outside", cliponaxis = FALSE) |>
+      plotly::layout(xaxis = list(title = "Restaurant prevalence", tickformat = ".0%",
+                                 range = c(0, min(1.22, max(.03, max(data$prevalence) * 1.18)))),
+                     yaxis = list(title = "Violation code", categoryorder = "array",
+                                  categoryarray = rev(data$violation_code)),
+                     margin = list(l = 75, r = 65, t = 10, b = 60))
+  })
+
+  output$ce_heatmap <- plotly::renderPlotly({
+    data <- borough_summary()
+    validate(need(nrow(data) > 0, "No critical codes were recorded for these filters."))
+    boroughs <- unique(data$boro)
+    codes <- ranking()$violation_code
+    as_grid <- function(x) matrix(x, nrow = length(boroughs), byrow = TRUE)
+    hover <- explorer_hover(data$violation_code, data$boro, data$affected,
+                            data$eligible, data$prevalence)
+    # Below-scale values are displayed in gray and retain their hover details.
+    colors <- list(list(0, "#D9D9D9"), list(.009, "#D9D9D9"), list(.01, "#F0F8FC"),
+                   list(.12, "#ABD3E7"), list(.30, "#4596C0"), list(1, "#17324D"))
+    plotly::plot_ly(x = codes, y = boroughs,
+                    z = as_grid(replace_na(data$prevalence, -.01)),
+                    text = as_grid(hover), hoverinfo = "text", type = "heatmap",
+                    colorscale = colors, zmin = -.01, zmax = 1, xgap = 2, ygap = 2,
+                    colorbar = list(title = "Prevalence", tickvals = c(0, .25, .5, .75, 1),
+                                    tickformat = ".0%")) |>
+      plotly::layout(xaxis = list(title = "Violation code", type = "category"),
+                     yaxis = list(title = "", type = "category", autorange = "reversed"),
+                     margin = list(l = 100, r = 25, t = 10, b = 55))
+  })
+
+  output$ce_map <- renderLeaflet({
+    data <- neighborhood_summary()
+    palette <- colorBin(c("#F0F8FC", "#ABD3E7", "#72B1D1", "#4596C0", "#21618A", "#17324D"),
+                        domain = c(0, 1), bins = c(0, .05, .10, .20, .35, .60, 1),
+                        na.color = "#D9D9D9")
+    leaflet(data) |>
+      addTiles() |>
+      addPolygons(fillColor = ~palette(prevalence), fillOpacity = .8,
+                  color = "#FFFFFF", weight = 1,
+                  label = lapply(data$hover, HTML),
+                  highlightOptions = highlightOptions(weight = 2, color = "#17324D",
+                                                      bringToFront = TRUE)) |>
+      addLegend(pal = palette, values = c(0, 1, NA_real_), title = "Restaurant prevalence",
+                labFormat = labelFormat(transform = function(x) x * 100, suffix = "%"),
+                na.label = "No eligible restaurants", position = "bottomright") |>
+      fitBounds(-74.27, 40.49, -73.68, 40.93)
+  })
+
+  invisible(list(eligible = eligible, ranking = ranking, borough_summary = borough_summary,
+                 neighborhood_summary = neighborhood_summary))
+}
+
 ui <- navbarPage(
   title = "What's Behind the Grade?", id = "main_nav", inverse = TRUE,
   header = tags$head(tags$style(HTML("body { background: #f4f6f8; color: #243447; } .navbar { background: #17324d; border: 0; border-radius: 0; margin-bottom: 0; } .navbar-brand, .navbar-nav > li > a { color: #ffffff !important; } .navbar-nav > .active > a, .navbar-nav > .active > a:hover { background: #2c7fb8 !important; } .app-shell { padding: 22px 26px 28px; } .summary-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 14px 16px; min-height: 86px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .summary-value { font-size: 23px; font-weight: 600; color: #17324d; line-height: 1.2; } .summary-label { color: #5b6770; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 7px; } .filter-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .filter-panel .form-group { margin-bottom: 14px; } .filter-panel .checkbox { margin-top: 8px; margin-bottom: 8px; } .map-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 8px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .map-panel .leaflet-container { border-radius: 6px; } .app-note { color: #5b6770; font-size: 12px; margin-top: 14px; } .details-panel { margin-top: 16px; } .restaurant-cluster { background: #5b6770; border: 2px solid #17324d; border-radius: 50%; color: white; text-align: center; font-weight: 700; line-height: 32px; width: 36px !important; height: 36px !important; } .comparison-page { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; color: #243447; } .comparison-page h2 { color: #17324d; font-size: 31px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; } .comparison-intro { color: #4f5d66; font-size: 15px; line-height: 1.55; margin: 0 0 24px; } .comparison-page h3 { color: #17324d; font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e7eb; } .comparison-page h4 { font-weight: 600; } .comparison-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 12px; } .comparison-toolbar .form-group { margin-bottom: 0; } .comparison-toolbar .example-control { flex: 0 0 190px; } .comparison-toolbar .toolbar-button { flex: 0 0 150px; } .comparison-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 18px; min-height: 255px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .comparison-card h3 { color: #5b6770; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-top: 0; border-bottom: 0; padding-bottom: 0; } .comparison-card h4 { overflow-wrap: anywhere; font-size: 23px; color: #17324d; margin: 5px 0 12px; } .comparison-highlight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; } .comparison-highlight > div { background: #f0f4f8; border-radius: 6px; padding: 9px; } .comparison-label { display: block; color: #5b6770; font-size: 12px; font-weight: 500; text-transform: uppercase; margin-bottom: 4px; } .grade-value, .metric-value { font-size: 28px; font-weight: 700; } .grade-A { color: #2C7FB8; } .grade-B { color: #7FCDBB; } .grade-C { color: #D95F02; } .comparison-card > p, .comparison-section p { color: #39464f; font-size: 15px; font-weight: 400; line-height: 1.55; } .comparison-card > p strong { font-weight: 600; } .comparison-section { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 20px; margin-top: 20px; } .comparison-section h4.comparison-headline { color: #17324d; font-size: 19px; font-weight: 600; line-height: 1.4; margin: 6px 0 10px; } .comparison-section h3 + .comparison-headline:before { content: \"KEY FINDING\"; display: block; color: #2C7FB8; font-size: 12px; font-weight: 600; letter-spacing: .08em; margin-bottom: 6px; } .comparison-section .app-note { color: #6b747b; font-size: 13px; line-height: 1.45; margin-top: 14px; } .comparison-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; } .comparison-stat { background: #f0f4f8; border-radius: 6px; padding: 12px 14px; color: #5b6770; font-size: 13px; line-height: 1.4; } .comparison-stat strong { display: block; color: #17324d; font-size: 28px; font-weight: 700; margin-top: 4px; } .comparison-table { width: 100%; overflow-wrap: anywhere; } .comparison-table th, .comparison-table td { white-space: normal !important; vertical-align: top; } .comparison-section table { width: 100%; font-size: 14px; line-height: 1.55; } .comparison-section table th { font-weight: 600; color: #39464f; border-bottom: 1px solid #dce3ea; padding: 9px 8px; } .comparison-section table td { font-weight: 400; color: #39464f; border-top: 1px solid #edf0f2; padding: 9px 8px; } .comparison-section table td:nth-child(3), .comparison-section table td:nth-child(4) { color: #5b6770; } @media (max-width: 900px) { .app-shell { padding: 16px; } .summary-card { min-height: 78px; } .comparison-toolbar { display: block; } .comparison-toolbar > * { margin-bottom: 10px; } .comparison-toolbar .example-control, .comparison-toolbar .toolbar-button { width: 100%; } .comparison-highlight { grid-template-columns: repeat(2, 1fr); } .comparison-stat-row { grid-template-columns: 1fr; } .comparison-section { padding: 16px; } .comparison-section table { font-size: 13px; } }"))),
@@ -160,10 +363,13 @@ ui <- navbarPage(
     uiOutput("comparison_summary"),
     uiOutput("violation_comparison"),
     tags$p(class = "app-note", "Data snapshot: December 5, 2026. Each restaurant is represented by its latest eligible graded inspection. The selected inspection may not be the restaurant's most recent inspection of any type. Example comparisons are deliberately selected illustrative examples, not random pairs or current restaurant safety assessments. Different inspection dates limit direct comparability. Recorded critical violations do not establish current restaurant safety and are not a food-poisoning probability.")
-  ))
+  )),
+  critical_explorer_tab()
 )
 
 server <- function(input, output, session) {
+  bind_critical_explorer(input, output)
+
   updateSelectizeInput(session, "restaurant1", choices = comparison_choices,
                        selected = character(0), server = TRUE)
   updateSelectizeInput(session, "restaurant2", choices = comparison_choices,
