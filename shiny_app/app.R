@@ -610,6 +610,11 @@ ui <- navbarPage(
                           "Additional Analysis and Discussion"))
       )
     )
+  ),
+  tabPanel("Final Report",
+    tags$main(class = "app-shell", style = "max-width: 1120px; margin: 0 auto;",
+      report_document("final-report.html", "final-report-document", "Team Final Report")
+    )
   )
 )
 
