@@ -140,6 +140,21 @@ explorer_percent <- function(x) {
   if_else(is.na(x), "Unavailable", scales::percent(x, accuracy = 0.1))
 }
 
+explorer_fraction <- function(affected, eligible, prevalence) {
+  paste0(scales::comma(affected), " of ", scales::comma(eligible),
+         " restaurants (", explorer_percent(prevalence), ")")
+}
+
+explorer_analysis <- function(why, finding, next_question) {
+  tags$section(class = "ce-analysis",
+    style = "margin-top: 14px; padding: 14px 16px 7px; border-left: 3px solid #2C7FB8; background: #f4f6f8;",
+    tags$h4(style = "margin: 0 0 10px;", "Analysis"),
+    tags$p(tags$strong("Why this view? "), why),
+    tags$p(tags$strong("What we found. "), finding),
+    tags$p(tags$strong("What to check next. "), next_question)
+  )
+}
+
 explorer_hover <- function(code, area, affected, eligible, prevalence) {
   description <- explorer_descriptions$description[
     match(code, explorer_descriptions$violation_code)
@@ -171,14 +186,17 @@ critical_explorer_tab <- function() {
       column(9,
         div(class = "comparison-section",
           h3(textOutput("ce_rank_title", inline = TRUE)),
-          plotly::plotlyOutput("ce_top", height = "390px")),
+          plotly::plotlyOutput("ce_top", height = "390px"),
+          uiOutput("ce_top_analysis")),
         div(class = "comparison-section",
           h3("Prevalence by borough"),
-          plotly::plotlyOutput("ce_heatmap", height = "330px")),
+          plotly::plotlyOutput("ce_heatmap", height = "330px"),
+          uiOutput("ce_heatmap_analysis")),
         div(class = "comparison-section",
           h3(textOutput("ce_map_title", inline = TRUE)),
           leafletOutput("ce_map", height = "490px"),
-          tags$p(class = "app-note", "The map uses 2010 Neighborhood Tabulation Areas. Areas without eligible restaurants are gray. Compare small denominators with care."))
+          tags$p(class = "app-note", "The map uses 2010 Neighborhood Tabulation Areas. Areas without eligible restaurants are gray. Compare small denominators with care."),
+          uiOutput("ce_map_analysis"))
       )
     )
   ))
@@ -254,6 +272,103 @@ bind_critical_explorer <- function(input, output) {
   output$ce_map_title <- renderText({
     paste0("NYC neighborhoods · ", map_code(),
            if (!isTruthy(input$ce_code)) " (most frequent under current filters)")
+  })
+
+  output$ce_top_analysis <- renderUI({
+    data <- ranking()
+    req(nrow(eligible()) > 0, nrow(data) > 0)
+    first_code <- data[1, ]
+    verb <- if (isTruthy(input$ce_code)) {
+      "The selected code, "
+    } else if (sum(data$affected == first_code$affected) > 1) {
+      "Tied for the most frequently recorded code, "
+    } else {
+      "The most frequently recorded code, "
+    }
+    explorer_analysis(
+      "A letter grade summarizes an inspection. Counting the restaurants with each code shows which specific findings were common in the filtered group.",
+      paste0(verb, first_code$violation_code, ", appeared in ",
+             explorer_fraction(first_code$affected, first_code$eligible, first_code$prevalence),
+             " under the current filters."),
+      "A percentage for the entire selection can hide differences between boroughs. Use the heatmap below to compare rates with each borough's own denominator."
+    )
+  })
+
+  output$ce_heatmap_analysis <- renderUI({
+    data <- borough_summary() |> filter(eligible > 0)
+    req(nrow(data) > 0)
+    n_boroughs <- n_distinct(data$boro)
+    if (n_boroughs == 1) {
+      finding <- paste0(
+        "Only ", data$boro[[1]], " has eligible restaurants under these filters. Each code in this row uses the same denominator of ",
+        scales::comma(data$eligible[[1]]), " restaurants."
+      )
+      next_question <- "Select all boroughs to compare across NYC, or use the map to examine variation within this borough."
+    } else {
+      spans <- data |>
+        summarise(gap = max(prevalence) - min(prevalence), .by = violation_code) |>
+        arrange(desc(gap), violation_code)
+      code <- spans$violation_code[[1]]
+      gap <- spans$gap[[1]]
+      if (gap == 0) {
+        finding <- "The displayed codes have identical observed rates across the eligible boroughs, comparing each code separately."
+      } else {
+        by_borough <- data |> filter(violation_code == code) |> arrange(prevalence, boro)
+        low <- slice_head(by_borough, n = 1)
+        high <- slice_tail(by_borough, n = 1)
+        contrast <- if (nrow(spans) > 1) " has the largest observed gap among the displayed codes" else " varies across boroughs"
+        finding <- paste0(
+          code, contrast, ". For example, ", low$boro, " recorded ",
+          explorer_fraction(low$affected, low$eligible, low$prevalence), ", while ",
+          high$boro, " recorded ", explorer_fraction(high$affected, high$eligible, high$prevalence),
+          ", a difference of ", sprintf("%.1f", 100 * gap), " percentage points."
+        )
+      }
+      next_question <- paste0(
+        "Borough percentages still average over many neighborhoods. ",
+        if (map_code() != code) paste0("Select ", code, " under Violation type to map this comparison. ") else "",
+        "Check the neighborhood map for local variation."
+      )
+    }
+    explorer_analysis(
+      "Rankings tell us how common a code was overall. The heatmap asks whether the same code was equally common across boroughs.",
+      finding, next_question
+    )
+  })
+
+  output$ce_map_analysis <- renderUI({
+    data <- neighborhood_summary() |> st_drop_geometry()
+    code <- map_code()
+    comparisons <- data |> filter(eligible >= 30) |> arrange(prevalence, ntaname)
+    total <- sum(data$eligible)
+    affected <- sum(data$affected)
+    if (total == 0) {
+      finding <- "No restaurants under these filters could be matched to an NTA. Gray areas have no eligible denominator."
+    } else {
+      coverage <- paste0(code, " was recorded for ",
+                         explorer_fraction(affected, total, affected / total),
+                         " with a matched neighborhood.")
+      if (nrow(comparisons) < 2) {
+        finding <- paste0(coverage, " Fewer than two NTAs have 30 eligible restaurants, so a rate comparison could be unstable.")
+      } else {
+        low <- slice_head(comparisons, n = 1)
+        high <- slice_tail(comparisons, n = 1)
+        comparison <- if (low$prevalence == high$prevalence) {
+          paste0(" All ", nrow(comparisons), " NTAs with at least 30 eligible restaurants had the same observed rate.")
+        } else {
+          paste0(" Among NTAs with at least 30 eligible restaurants, the observed range runs from ",
+                 low$ntaname, " (", explorer_fraction(low$affected, low$eligible, low$prevalence),
+                 ") to ", high$ntaname, " (",
+                 explorer_fraction(high$affected, high$eligible, high$prevalence), ").")
+        }
+        finding <- paste0(coverage, comparison)
+      }
+    }
+    explorer_analysis(
+      "The map checks whether a borough-level pattern also varies by neighborhood. The 30-restaurant threshold is used only for the comparison in this note.",
+      finding,
+      "Try one grade at a time to see whether the geographic pattern persists within that grade. Check the denominators before comparing. Inspection timing and the mix of restaurants could also contribute to the pattern."
+    )
   })
 
   output$ce_top <- plotly::renderPlotly({
