@@ -1,0 +1,197 @@
+---
+title: "What's Behind the Grade?"
+author: "Xinying Zou, Chen Li, Rachel Liu, Fan Bu, and Yihui Luo"
+output:
+  html_document:
+    toc: true
+params:
+  project_dir: "."
+  include_data_eda: true
+---
+
+```{r setup, include=FALSE}
+library(dplyr)
+library(ggplot2)
+library(sf)
+library(scales)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 8, fig.height = 4.5, out.width = "100%")
+theme_set(theme_minimal(base_size = 12))
+data_path <- function(...) file.path(params$project_dir, "data", ...)
+r <- readRDS(data_path("restaurant_latest.rds"))
+v <- readRDS(data_path("violations_latest.rds"))
+stopifnot(!anyDuplicated(r$camis))
+known <- filter(r, !is.na(has_critical))
+geo <- filter(known, !is.na(boro))
+recent <- filter(known, between(inspection_date, as.Date("2023-12-05"), as.Date("2026-12-05")))
+pct <- function(x) percent(x, accuracy = .1)
+borough_counts <- geo |>
+  group_by(boro) |>
+  summarise(n = n(), cases = sum(has_critical), p = cases/n, .groups = "drop") |>
+  arrange(desc(p))
+z <- qnorm(.975)
+borough_counts <- borough_counts |>
+  mutate(center = (p + z^2/(2*n))/(1 + z^2/n),
+         half = z*sqrt(p*(1-p)/n + z^2/(4*n^2))/(1 + z^2/n),
+         lower = center - half, upper = center + half)
+test <- chisq.test(with(geo, table(boro, has_critical)))
+nta <- st_read(data_path("geographic", "nta_2010_boundaries.geojson"), quiet = TRUE)
+nta_counts <- function(d) {
+  d |>
+    filter(valid_nta) |>
+    group_by(nta) |>
+    summarise(n = n(), cases = sum(has_critical), p = cases/n, .groups = "drop") |>
+    semi_join(st_drop_geometry(nta), by = c("nta" = "ntacode")) |>
+    arrange(desc(p), nta)
+}
+areas <- nta_counts(known)
+areas30 <- filter(areas, n >= 30)
+recent_areas30 <- filter(nta_counts(recent), n >= 30)
+area_plot <- left_join(nta, areas30, by = c("ntacode" = "nta"))
+recent_borough <- recent |>
+  filter(!is.na(boro)) |>
+  summarise(recent_p = mean(has_critical), .by = boro) |>
+  left_join(borough_counts, by = "boro")
+grade_counts <- known |>
+  summarise(n = n(), cases = sum(has_critical), median_count = median(n_critical, na.rm = TRUE),
+            .by = grade) |>
+  arrange(grade)
+a <- filter(known, grade == "A")
+a_recent <- filter(recent, grade == "A")
+a_delta <- 100 * (mean(a_recent$has_critical) - mean(a$has_critical))
+a_scores <- a |>
+  filter(!is.na(score)) |>
+  summarise(n = n(), p = mean(has_critical), .by = score)
+code_rows <- v |>
+  filter(critical_flag == "Critical", !is.na(violation_code)) |>
+  semi_join(known, by = c("camis", "inspection_id")) |>
+  distinct(camis, inspection_id, violation_code)
+labels <- read.csv(data_path("violation_labels.csv"), colClasses = "character") |>
+  distinct(violation_code, .keep_all = TRUE) |>
+  mutate(short_label = if_else(violation_code == "04A",
+                               "Food Protection Certificate not held", short_label))
+rank_codes <- function(d) {
+  code_rows |>
+    semi_join(d, by = c("camis", "inspection_id")) |>
+    group_by(violation_code) |>
+    summarise(affected = n_distinct(camis), occurrences = n(), .groups = "drop") |>
+    arrange(desc(affected), violation_code)
+}
+ranked <- rank_codes(known)
+top <- slice_head(ranked, n = 10) |>
+  left_join(labels, by = "violation_code") |>
+  mutate(p = affected/nrow(known), share = occurrences/nrow(code_rows),
+         label = factor(paste(violation_code, short_label, sep = " · "),
+                        levels = rev(paste(violation_code, short_label, sep = " · "))))
+borough_codes <- tidyr::expand_grid(boro = borough_counts$boro, violation_code = top$violation_code) |>
+  left_join(borough_counts |> select(boro, n), by = "boro") |>
+  left_join(
+    code_rows |>
+      inner_join(geo |> select(camis, inspection_id, boro), by = c("camis", "inspection_id")) |>
+      summarise(affected = n_distinct(camis), .by = c(boro, violation_code)),
+    by = c("boro", "violation_code")
+  ) |>
+  mutate(affected = coalesce(affected, 0L), p = affected/n,
+         violation_code = factor(violation_code, levels = top$violation_code))
+recent_top <- slice_head(rank_codes(recent), n = 10)
+code06c <- filter(borough_codes, violation_code == "06C")
+```
+
+```{r team-data-eda, results='asis', eval=params$include_data_eda}
+eda <- readLines(file.path(params$project_dir, "data_eda_draft.md"), warn = FALSE)
+score_figure <- normalizePath(file.path(params$project_dir, "inspection_scores.png"))
+eda <- sub("(inspection_scores.png)", paste0("(<", score_figure, ">)"), eda, fixed = TRUE)
+cat(eda, sep = "\n")
+```
+
+## Analysis population and outcomes
+
+We used the cleaned dataset described in Data & Exploratory Analysis, with one latest eligible graded inspection per restaurant (CAMIS). The primary outcome was whether that inspection recorded at least one critical violation. Prevalence uses restaurants with known status as the denominator. For a specific code, the numerator counts unique restaurants whose selected inspection recorded that code. Restaurants with known status remain in the denominator even when they have no recorded critical violations. A sensitivity analysis restricted the same selected inspections to December 5, 2023 through December 5, 2026.
+
+## RQ1. How does recorded critical violation prevalence vary across NYC?
+
+We estimated the prevalence of at least one critical violation by borough and by 2010 Neighborhood Tabulation Area (NTA). Borough estimates required a known outcome and a valid borough. Neighborhood estimates required a valid NTA code matched to the 2010 boundaries and at least 30 restaurants with known status. Borough proportions include 95% Wilson intervals. An exploratory Pearson chi-square test assessed the borough association, and Cramér's V summarized its magnitude.
+
+Citywide, 17,760 of 21,070 restaurants (84.3%) had at least one recorded critical violation. Among the 21,050 restaurants with borough information, observed prevalence ranged from 82.7% in Brooklyn to 86.9% in Queens and Staten Island (rounded), a spread of about 4.2 percentage points. The association was statistically detectable (χ²(4) = `r sprintf("%.2f", test$statistic)`, p = `r formatC(test$p.value, format="e", digits=2)`) and small in magnitude (Cramér's V = `r sprintf("%.3f", sqrt(unname(test$statistic)/nrow(geo)))`).
+
+```{r borough-table}
+knitr::kable(borough_counts |>
+  transmute(Borough = boro, Restaurants = n, Affected = cases, Prevalence = pct(p),
+            `95% Wilson interval` = paste(pct(lower), pct(upper), sep = "–")),
+  caption = "Table 1. Recorded prevalence of at least one critical violation by borough.")
+```
+
+All 193 valid NTA codes matched the boundary file, and 469 restaurants lacked a valid NTA. The primary threshold retained 161 NTAs and 20,009 restaurants. Changing the minimum to 20 or 50 retained 175 or 110 NTAs, respectively. Among the primary NTAs, prevalence ranged from `r pct(min(areas30$p))` (84 of 127, BX63) to `r pct(max(areas30$p))` (44 of 45, Fordham South). The wider neighborhood spread makes local variation visible, although several estimates near the threshold are imprecise. In the recent subset, borough estimates moved by at most `r sprintf("%.1f", 100*max(abs(recent_borough$recent_p - recent_borough$p)))` percentage points and `r length(intersect(head(areas30$nta, 10), head(recent_areas30$nta, 10)))` of the ten highest-prevalence NTAs remained in the top ten.
+
+```{r nta-map, fig.height=6, fig.cap="Figure 1. Share of restaurants with at least one recorded critical violation by 2010 NTA. Gray indicates no eligible data or a denominator below 30."}
+ggplot(area_plot) +
+  geom_sf(aes(fill = p), color = "white", linewidth = .15) +
+  scale_fill_viridis_c(labels = label_percent(), na.value = "grey85", name = "Prevalence") +
+  theme_void() + theme(legend.position = "right")
+```
+
+## RQ2. How much do recorded findings vary within the same grade?
+
+We summarized score and critical-code count by official grade. Within Grade A, we calculated the prevalence of at least one critical violation at every observed score using the known-status restaurants at that score, and reviewed illustrative pairs matched on grade and score. We retained the six observed official grade–score discrepancies identified in data validation.
+
+Among 19,053 Grade A restaurants, 15,743 (82.6%) had at least one critical violation. The median inspection score was 11 (IQR 5). Grade A restaurants had zero, one, two, and three or more critical codes in 3,310, 12,274, 3,440, and 29 cases, respectively. Every observed Grade B restaurant (1,604) and Grade C restaurant (413) had at least one critical violation, and median counts were 3 and 4. Because letter grades are tied to scores, the within-grade variation is the main result.
+
+At a score of 5, 554 of 1,022 Grade A restaurants had at least one critical violation (54.2%). Two illustrative inspections at this score had zero and two critical codes, respectively. The latter recorded evidence of mice (04L) and live roaches (04M). The recent Grade A prevalence was `r pct(mean(a_recent$has_critical))` among `r comma(nrow(a_recent))` restaurants, an increase of `r sprintf("%.2f", a_delta)` percentage points calculated from the unrounded proportions.
+
+```{r grade-plot, fig.cap="Figure 2. Recorded critical violation prevalence by inspection score among Grade A restaurants. Larger points represent more known-status restaurants."}
+ggplot(a_scores, aes(score, p, size = n)) +
+  geom_point(color = "#236B8E", alpha = .8) +
+  scale_y_continuous(labels = label_percent(), limits = c(0, 1)) +
+  scale_size_area(max_size = 9) +
+  labs(x = "Inspection score", y = "Prevalence", size = "Restaurants")
+```
+
+## RQ3. Which critical violation types were most common?
+
+We used the original critical flag and grouped records by violation code. Each restaurant–inspection–code combination contributed one occurrence. We ranked codes by unique affected restaurants and used the same citywide top ten codes across boroughs so that comparisons refer to the same codes. Restaurant prevalence uses the relevant known-status restaurant denominator. Occurrence shares instead use the `r comma(nrow(code_rows))` critical inspection-code records.
+
+The dataset contained `r nrow(ranked)` distinct critical codes. The most frequent was improperly sanitized food-contact surfaces (06D, 4,019 restaurants, 19.1%), followed by inadequate protection from contamination (06C, 3,660, 17.4%) and cold food held above safe temperature (02G, 3,207, 15.2%). Code 06D accounted for 16.0% of critical code records. These codes were also the most frequent among Grade A restaurants, at 18.3%, 16.2%, and 12.6%, respectively. `r if (identical(top$violation_code, recent_top$violation_code)) "The citywide top ten kept the same order in the recent subset." else "Some citywide top-ten rankings changed in the recent subset."`
+
+Among the ten codes, 06C had the largest borough spread, from `r pct(min(code06c$p))` to `r pct(max(code06c$p))` (`r sprintf("%.1f", 100*diff(range(code06c$p)))` percentage points). This code-specific spread was larger than the borough spread for the aggregate outcome. Short labels summarize the underlying records. For 04A, the figure uses wording consistent with the observed original descriptions referring to the Food Protection Certificate.
+
+```{r top-codes, fig.width=10, fig.height=5.3, fig.cap="Figure 3. Top ten recorded critical codes by restaurant prevalence. Restaurants can appear under multiple codes."}
+ggplot(top, aes(p, label)) +
+  geom_col(fill = "#236B8E", width = .72) +
+  geom_text(aes(label = paste0(pct(p), " (", comma(affected), ")")), hjust = -.08, size = 3.3) +
+  scale_x_continuous(labels = label_percent(), expand = expansion(mult = c(0, .35))) +
+  labs(x = "Share of citywide restaurants with known status", y = NULL)
+```
+
+```{r borough-heatmap, fig.width=8.5, fig.cap="Figure 4. Borough prevalence for the same ten critical codes. Each cell uses the known-status restaurant count of its borough."}
+ggplot(borough_codes, aes(violation_code, boro, fill = p)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = pct(p), color = p >= .13), size = 3) +
+  scale_color_manual(values = c("TRUE" = "#172535", "FALSE" = "white"), guide = "none") +
+  scale_fill_viridis_c(labels = label_percent(), name = "Prevalence") +
+  labs(x = "Critical violation code", y = NULL) +
+  theme(panel.grid = element_blank())
+```
+
+## Interactive tools
+
+**Explore Map** lets users filter restaurant markers and inspect individual records alongside a full-sample NTA layer. The NTA layer keeps the full-sample denominator when marker filters change. **Compare Restaurants** uses inspection IDs to display the findings of two selected records side by side, including original violation descriptions. Its preselected examples at Grade A scores 5, 6, and 7 illustrate within-grade variation.
+
+**Critical Violation Explorer** groups a Plotly top-ten bar chart, a Plotly borough heatmap, and a Leaflet map of NYC's 2010 Neighborhood Tabulation Areas on one tab. The three views share borough, grade, and violation-type filters. With all types selected, the bar chart ranks up to ten codes by the number of affected restaurants in the filtered sample, the heatmap compares those codes across the included boroughs, and the map displays the highest-ranked code. Selecting an individual code focuses all three views on that code.
+
+Hover details show the code, an original inspection description, the number of distinct affected restaurants, the eligible denominator, and the recorded prevalence. The denominator is the number of restaurants with known critical status in the filtered sample for the bar chart, in each borough for the heatmap, and in each NTA for the map. A group with eligible restaurants and no recorded instances of the code has a prevalence of 0%. Areas with no eligible restaurants are shown in gray on the map.
+
+A future **Within-Grade Explorer** could summarize score distributions and recorded critical violation prevalence at each score for a selected grade.
+
+## Discussion
+
+The three analyses show what becomes visible at different levels of inspection detail. Borough averages for any critical violation were close, yet some NTAs and individual codes showed wider geographic differences. Aggregate prevalence can therefore conceal differences in which violations were recorded. The finding for 06C illustrates this, while the neighborhood results show why the count behind each percentage matters.
+
+The grade summarizes inspection performance, while the record provides detail about the kind and number of findings. Even at an identical score within Grade A, observed violations differed. Food-contact sanitation, contamination protection, and cold holding were among the leading recorded issues both citywide and in Grade A. Viewing the grade alongside the original findings, inspection date, and location gives readers more context for interpreting these patterns.
+
+## Limitations
+
+This cross-sectional analysis uses the latest eligible graded inspection per restaurant. Inspection dates, initial inspections versus reinspections, enforcement practices, cuisine mix, and other restaurant characteristics may differ across groups. The estimates describe historical records and cannot establish causes, current food safety, or illness risk. Restricting the analysis to recent inspections checks sensitivity to timing within that cohort, while leaving those other sources of variation unresolved.
+
+Geographic comparisons exclude restaurants without the relevant location identifiers. The NTA sample threshold improves the readability of the map and omits some smaller groups. Estimates near the threshold and extreme ranks can still be sensitive to a few records. Borough Wilson intervals summarize binomial uncertainty and do not adjust for spatial dependence or differences in restaurant composition. Codes can have more than one source description, and restaurants may contribute to multiple codes. The underlying code descriptions and exact denominators should accompany interactive comparisons.
+
+<!-- Integration: place these sections after the existing Data & Exploratory Analysis chapter. Retain the existing data-source and cleaning text there. Use the final report's table/figure numbering and link the team's actual app destination once available. Evidence: geographic_analysis.Rmd / .html, within_grade_analysis.Rmd / .html, violation_analysis.Rmd / .html, shiny_app/app.R, shiny_app/README.md, and shiny_app/QA_report.md. -->
