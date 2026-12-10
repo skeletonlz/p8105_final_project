@@ -319,9 +319,80 @@ bind_critical_explorer <- function(input, output) {
                  neighborhood_summary = neighborhood_summary))
 }
 
+welcome_destinations <- c(
+  welcome_map = "Explore Map",
+  welcome_compare = "Compare Restaurants",
+  welcome_violations = "Critical Violation Explorer"
+)
+
+welcome_title_line <- function(words) {
+  tags$span(class = "welcome-title-line", `aria-hidden` = "true",
+    lapply(words, function(word) {
+      tags$span(class = "welcome-word",
+        lapply(strsplit(word, "", fixed = TRUE)[[1]], function(letter) {
+          tags$span(class = if (grepl("^[A-Z]$", letter)) "welcome-letter" else "welcome-mark",
+                    letter)
+        }))
+    }))
+}
+
+welcome_link <- function(id, title, description) {
+  actionLink(id, class = "welcome-project-link", label = tagList(
+    tags$span(class = "welcome-project-name", title),
+    tags$span(class = "welcome-project-note", description),
+    tags$span(class = "welcome-arrow", `aria-hidden` = "true", "↗")
+  ))
+}
+
+welcome_tab <- function() {
+  tabPanel("Welcome", value = "Welcome",
+    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "welcome.css")),
+    tags$main(class = "welcome-page",
+      tags$div(class = "welcome-inner",
+        tags$section(class = "welcome-hero", `aria-labelledby` = "welcome-title",
+          tags$div(class = "welcome-story",
+            tags$p(class = "welcome-kicker", "Food"),
+            tags$h1(id = "welcome-title", class = "welcome-title",
+                    `aria-label` = "What's Behind the Grade?",
+                    welcome_title_line(c("WHAT’S")),
+                    welcome_title_line(c("BEHIND", "THE")),
+                    welcome_title_line(c("GRADE?"))),
+            tags$p(class = "welcome-lede",
+                   "We notice how food looks and how it tastes. Food safety is harder to see."),
+            tags$p(class = "welcome-motivation",
+                   "A letter grade is easy to spot in a New York restaurant window. We started this project to see how much that letter tells us. Can restaurants with the same grade have different inspection findings? Which critical violations are most common, and how do they vary across the city?")
+          ),
+          tags$figure(class = "welcome-photo",
+            tags$img(src = "welcome-food-original.png", width = "965", height = "1250",
+                     alt = "Food photo collage with soft serve, shared plates, salmon bagels, and an egg sandwich.")
+          )
+        ),
+        tags$section(class = "welcome-explore", `aria-labelledby` = "welcome-explore",
+          tags$h2(id = "welcome-explore", "Explore the Project"),
+          tags$div(class = "welcome-projects",
+            welcome_link("welcome_map", "Explore Map",
+                         "See how recorded critical violations vary across NYC neighborhoods."),
+            welcome_link("welcome_compare", "Compare Restaurants",
+                         "Compare what inspectors found at two restaurants, even when their grades match."),
+            welcome_link("welcome_violations", "Critical Violation Explorer",
+                         "See the most common codes and where each violation was recorded.")
+          )
+        ),
+        tags$section(class = "welcome-team", `aria-labelledby` = "welcome-team",
+          tags$h2(id = "welcome-team", "The Team"),
+          tags$ul(
+            lapply(c("Xinying Zou", "Chen Li", "Rachel Liu", "Fan Bu", "Yihui Luo"), tags$li)
+          )
+        )
+      )
+    )
+  )
+}
+
 ui <- navbarPage(
   title = "What's Behind the Grade?", id = "main_nav", inverse = TRUE,
   header = tags$head(tags$style(HTML("body { background: #f4f6f8; color: #243447; } .navbar { background: #17324d; border: 0; border-radius: 0; margin-bottom: 0; } .navbar-brand, .navbar-nav > li > a { color: #ffffff !important; } .navbar-nav > .active > a, .navbar-nav > .active > a:hover { background: #2c7fb8 !important; } .app-shell { padding: 22px 26px 28px; } .summary-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 14px 16px; min-height: 86px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .summary-value { font-size: 23px; font-weight: 600; color: #17324d; line-height: 1.2; } .summary-label { color: #5b6770; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 7px; } .filter-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .filter-panel .form-group { margin-bottom: 14px; } .filter-panel .checkbox { margin-top: 8px; margin-bottom: 8px; } .map-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 8px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .map-panel .leaflet-container { border-radius: 6px; } .app-note { color: #5b6770; font-size: 12px; margin-top: 14px; } .details-panel { margin-top: 16px; } .restaurant-cluster { background: #5b6770; border: 2px solid #17324d; border-radius: 50%; color: white; text-align: center; font-weight: 700; line-height: 32px; width: 36px !important; height: 36px !important; } .comparison-page { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; color: #243447; } .comparison-page h2 { color: #17324d; font-size: 31px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; } .comparison-intro { color: #4f5d66; font-size: 15px; line-height: 1.55; margin: 0 0 24px; } .comparison-page h3 { color: #17324d; font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e7eb; } .comparison-page h4 { font-weight: 600; } .comparison-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 12px; } .comparison-toolbar .form-group { margin-bottom: 0; } .comparison-toolbar .example-control { flex: 0 0 190px; } .comparison-toolbar .toolbar-button { flex: 0 0 150px; } .comparison-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 18px; min-height: 255px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .comparison-card h3 { color: #5b6770; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-top: 0; border-bottom: 0; padding-bottom: 0; } .comparison-card h4 { overflow-wrap: anywhere; font-size: 23px; color: #17324d; margin: 5px 0 12px; } .comparison-highlight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; } .comparison-highlight > div { background: #f0f4f8; border-radius: 6px; padding: 9px; } .comparison-label { display: block; color: #5b6770; font-size: 12px; font-weight: 500; text-transform: uppercase; margin-bottom: 4px; } .grade-value, .metric-value { font-size: 28px; font-weight: 700; } .grade-A { color: #2C7FB8; } .grade-B { color: #7FCDBB; } .grade-C { color: #D95F02; } .comparison-card > p, .comparison-section p { color: #39464f; font-size: 15px; font-weight: 400; line-height: 1.55; } .comparison-card > p strong { font-weight: 600; } .comparison-section { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 20px; margin-top: 20px; } .comparison-section h4.comparison-headline { color: #17324d; font-size: 19px; font-weight: 600; line-height: 1.4; margin: 6px 0 10px; } .comparison-section h3 + .comparison-headline:before { content: \"KEY FINDING\"; display: block; color: #2C7FB8; font-size: 12px; font-weight: 600; letter-spacing: .08em; margin-bottom: 6px; } .comparison-section .app-note { color: #6b747b; font-size: 13px; line-height: 1.45; margin-top: 14px; } .comparison-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; } .comparison-stat { background: #f0f4f8; border-radius: 6px; padding: 12px 14px; color: #5b6770; font-size: 13px; line-height: 1.4; } .comparison-stat strong { display: block; color: #17324d; font-size: 28px; font-weight: 700; margin-top: 4px; } .comparison-table { width: 100%; overflow-wrap: anywhere; } .comparison-table th, .comparison-table td { white-space: normal !important; vertical-align: top; } .comparison-section table { width: 100%; font-size: 14px; line-height: 1.55; } .comparison-section table th { font-weight: 600; color: #39464f; border-bottom: 1px solid #dce3ea; padding: 9px 8px; } .comparison-section table td { font-weight: 400; color: #39464f; border-top: 1px solid #edf0f2; padding: 9px 8px; } .comparison-section table td:nth-child(3), .comparison-section table td:nth-child(4) { color: #5b6770; } @media (max-width: 900px) { .app-shell { padding: 16px; } .summary-card { min-height: 78px; } .comparison-toolbar { display: block; } .comparison-toolbar > * { margin-bottom: 10px; } .comparison-toolbar .example-control, .comparison-toolbar .toolbar-button { width: 100%; } .comparison-highlight { grid-template-columns: repeat(2, 1fr); } .comparison-stat-row { grid-template-columns: 1fr; } .comparison-section { padding: 16px; } .comparison-section table { font-size: 13px; } }"))),
+  welcome_tab(),
   tabPanel("Explore Map", div(class = "app-shell",
     fluidRow(
       column(3, div(class = "summary-card", div(class = "summary-label", "Matching restaurants"), div(class = "summary-value", textOutput("matching")))),
@@ -369,6 +440,14 @@ ui <- navbarPage(
 
 server <- function(input, output, session) {
   bind_critical_explorer(input, output)
+
+  for (id in names(welcome_destinations)) {
+    local({
+      link_id <- id
+      destination <- welcome_destinations[[link_id]]
+      observeEvent(input[[link_id]], updateNavbarPage(session, "main_nav", selected = destination))
+    })
+  }
 
   updateSelectizeInput(session, "restaurant1", choices = comparison_choices,
                        selected = character(0), server = TRUE)
