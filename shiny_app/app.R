@@ -504,6 +504,55 @@ welcome_tab <- function() {
   )
 }
 
+report_document <- function(file, id, title) {
+  tagList(
+    tags$p(class = "app-note", style = "margin-top: 0; text-align: right;",
+      tags$a(href = file, target = "_blank", rel = "noopener", "Open in a new tab")
+    ),
+    tags$iframe(
+      id = id, name = id, title = title, src = file, loading = "lazy",
+      style = "display: block; width: 100%; height: 75vh; border: 1px solid #dce3ea; border-radius: 8px; background: #fff;",
+      onload = paste(
+        "(function(frame) {",
+        "var content = frame.contentDocument.querySelector('.main-container');",
+        "if (!content || !window.ResizeObserver) return;",
+        "if (frame.analysisResize) frame.analysisResize.disconnect();",
+        "function resize() { if (content.offsetHeight) frame.style.height = (content.offsetHeight + 40) + 'px'; }",
+        "frame.analysisResize = new ResizeObserver(resize);",
+        "frame.analysisResize.observe(content); resize();",
+        "})(this);"
+      )
+    )
+  )
+}
+
+analysis_sidebar <- function() {
+  sections <- c(
+    "Analysis population" = "analysis-population-and-outcomes",
+    "RQ1 · Geographic patterns" = "rq1.-how-does-recorded-critical-violation-prevalence-vary-across-nyc",
+    "RQ2 · Within-grade differences" = "rq2.-how-much-do-recorded-findings-vary-within-the-same-grade",
+    "RQ3 · Critical violation types" = "rq3.-which-critical-violation-types-were-most-common",
+    "Interactive tools" = "interactive-tools",
+    "Discussion" = "discussion",
+    "Limitations" = "limitations"
+  )
+  tags$nav(class = "filter-panel", `aria-label` = "Analysis sections",
+    style = "position: sticky; top: 20px; margin-bottom: 16px;",
+    tags$h2(style = "font-size: 19px; margin: 0 0 10px;", "On this page"),
+    tags$ul(class = "nav nav-pills nav-stacked",
+      lapply(names(sections), function(label) {
+        section <- sections[[label]]
+        tags$li(tags$a(href = paste0("additional-analysis.html#", section),
+          target = "analysis-document", `data-section` = section,
+          onclick = paste(
+            "var target = document.getElementById('analysis-document').contentDocument.getElementById(this.dataset.section);",
+            "if (target) { target.scrollIntoView({block: 'start'}); return false; }"
+          ), label))
+      })
+    )
+  )
+}
+
 ui <- navbarPage(
   title = "What's Behind the Grade?", id = "main_nav", inverse = TRUE,
   header = tags$head(tags$style(HTML("body { background: #f4f6f8; color: #243447; } .navbar { background: #17324d; border: 0; border-radius: 0; margin-bottom: 0; } .navbar-brand, .navbar-nav > li > a { color: #ffffff !important; } .navbar-nav > .active > a, .navbar-nav > .active > a:hover { background: #2c7fb8 !important; } .app-shell { padding: 22px 26px 28px; } .summary-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 14px 16px; min-height: 86px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .summary-value { font-size: 23px; font-weight: 600; color: #17324d; line-height: 1.2; } .summary-label { color: #5b6770; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 7px; } .filter-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .filter-panel .form-group { margin-bottom: 14px; } .filter-panel .checkbox { margin-top: 8px; margin-bottom: 8px; } .map-panel { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 8px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .map-panel .leaflet-container { border-radius: 6px; } .app-note { color: #5b6770; font-size: 12px; margin-top: 14px; } .details-panel { margin-top: 16px; } .restaurant-cluster { background: #5b6770; border: 2px solid #17324d; border-radius: 50%; color: white; text-align: center; font-weight: 700; line-height: 32px; width: 36px !important; height: 36px !important; } .comparison-page { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; color: #243447; } .comparison-page h2 { color: #17324d; font-size: 31px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; } .comparison-intro { color: #4f5d66; font-size: 15px; line-height: 1.55; margin: 0 0 24px; } .comparison-page h3 { color: #17324d; font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e7eb; } .comparison-page h4 { font-weight: 600; } .comparison-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 12px; } .comparison-toolbar .form-group { margin-bottom: 0; } .comparison-toolbar .example-control { flex: 0 0 190px; } .comparison-toolbar .toolbar-button { flex: 0 0 150px; } .comparison-card { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 18px; min-height: 255px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23,50,77,.05); } .comparison-card h3 { color: #5b6770; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-top: 0; border-bottom: 0; padding-bottom: 0; } .comparison-card h4 { overflow-wrap: anywhere; font-size: 23px; color: #17324d; margin: 5px 0 12px; } .comparison-highlight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; } .comparison-highlight > div { background: #f0f4f8; border-radius: 6px; padding: 9px; } .comparison-label { display: block; color: #5b6770; font-size: 12px; font-weight: 500; text-transform: uppercase; margin-bottom: 4px; } .grade-value, .metric-value { font-size: 28px; font-weight: 700; } .grade-A { color: #2C7FB8; } .grade-B { color: #7FCDBB; } .grade-C { color: #D95F02; } .comparison-card > p, .comparison-section p { color: #39464f; font-size: 15px; font-weight: 400; line-height: 1.55; } .comparison-card > p strong { font-weight: 600; } .comparison-section { background: #ffffff; border: 1px solid #dce3ea; border-radius: 8px; padding: 20px; margin-top: 20px; } .comparison-section h4.comparison-headline { color: #17324d; font-size: 19px; font-weight: 600; line-height: 1.4; margin: 6px 0 10px; } .comparison-section h3 + .comparison-headline:before { content: \"KEY FINDING\"; display: block; color: #2C7FB8; font-size: 12px; font-weight: 600; letter-spacing: .08em; margin-bottom: 6px; } .comparison-section .app-note { color: #6b747b; font-size: 13px; line-height: 1.45; margin-top: 14px; } .comparison-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; } .comparison-stat { background: #f0f4f8; border-radius: 6px; padding: 12px 14px; color: #5b6770; font-size: 13px; line-height: 1.4; } .comparison-stat strong { display: block; color: #17324d; font-size: 28px; font-weight: 700; margin-top: 4px; } .comparison-table { width: 100%; overflow-wrap: anywhere; } .comparison-table th, .comparison-table td { white-space: normal !important; vertical-align: top; } .comparison-section table { width: 100%; font-size: 14px; line-height: 1.55; } .comparison-section table th { font-weight: 600; color: #39464f; border-bottom: 1px solid #dce3ea; padding: 9px 8px; } .comparison-section table td { font-weight: 400; color: #39464f; border-top: 1px solid #edf0f2; padding: 9px 8px; } .comparison-section table td:nth-child(3), .comparison-section table td:nth-child(4) { color: #5b6770; } @media (max-width: 900px) { .app-shell { padding: 16px; } .summary-card { min-height: 78px; } .comparison-toolbar { display: block; } .comparison-toolbar > * { margin-bottom: 10px; } .comparison-toolbar .example-control, .comparison-toolbar .toolbar-button { width: 100%; } .comparison-highlight { grid-template-columns: repeat(2, 1fr); } .comparison-stat-row { grid-template-columns: 1fr; } .comparison-section { padding: 16px; } .comparison-section table { font-size: 13px; } }"))),
@@ -550,7 +599,18 @@ ui <- navbarPage(
     uiOutput("violation_comparison"),
     tags$p(class = "app-note", "Data snapshot: December 5, 2026. Each restaurant is represented by its latest eligible graded inspection. The selected inspection may not be the restaurant's most recent inspection of any type. Example comparisons are deliberately selected illustrative examples, not random pairs or current restaurant safety assessments. Different inspection dates limit direct comparability. Recorded critical violations do not establish current restaurant safety and are not a food-poisoning probability.")
   )),
-  critical_explorer_tab()
+  critical_explorer_tab(),
+  tabPanel("Analysis",
+    tags$main(class = "app-shell", style = "max-width: 1350px; margin: 0 auto;",
+      fluidRow(
+        tags$div(class = "col-sm-4 col-md-3",
+          style = "position: sticky; top: 20px;", analysis_sidebar()),
+        tags$div(class = "col-sm-8 col-md-9",
+          report_document("additional-analysis.html", "analysis-document",
+                          "Additional Analysis and Discussion"))
+      )
+    )
+  )
 )
 
 server <- function(input, output, session) {
