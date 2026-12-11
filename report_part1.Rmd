@@ -1,0 +1,52 @@
+---
+title: "What's Behind the Grade?"
+output: html_document
+---
+
+#Motivation
+
+When we choose a restaurant in New York City, it is easy to check the letter grade in the window. What is harder to tell is what inspectors actually found. Thus, we started with the question: If two restaurants both have an A, did they receive similar citations? Would the answer be changed when we know that they earned exactly the same inspection score?
+
+We want to make it easier for diners to look up two restaurants and compare their inspection records side by side. We are also curious about what we would see if we look beyond those two restaurants. Which critical violations did inspectors cite most often across the city? Were those violations just as common in one neighborhood as in another?
+
+#Related Work
+
+New York City has required restaurants to post letter grades since 2010. An A covers inspection scores from 0 to 13, a B covers 14 to 27, and a C covers 28 or more (New York City Department of Health and Mental Hygiene). This means that a restaurant with 2 points and one with 12 points can both display an A. A diner who wants to understand where those points came from can look up the violations listed in the city’s public inspection records (NYC DOHMH).
+
+There is evidence that diners pay attention to the posted grades. Wong et al. (2015) examined NYC inspection records and surveyed diners about the grading program. Among respondents who had seen the grade cards, most said they considered the grade when deciding where to eat. That finding helped shape our decision to start with something diners already use and let them explore the inspection details behind it.
+
+Nadler (2014) looked at NYC inspections from 2011 and 2012 and found that inspection scores varied across boroughs. The odds of receiving an A also differed among the eight restaurant types studied. This raised a related question for our project. Two boroughs could have similar overall scores even if inspectors commonly cited different problems in each. To explore that possibility, we compared the individual violation codes recorded in each borough.
+
+## Initial Research Questions
+
+Our proposal began with three questions:
+
+1. How does the proportion of restaurants with at least one critical violation differ across neighborhoods and boroughs?
+2. How do inspection scores and critical violations differ among restaurants with the same letter grade?
+3. Which types of critical violations are most common, and do their patterns vary by location?
+
+## Research Question Evolution
+
+We kept all three questions from the proposal. Once we began working with the records, we had to be more specific about what counted as a neighborhood, which restaurants to compare, and what we meant by a common violation.
+
+Research Question 1. Geographic differences. We used the city’s 2010 Neighborhood Tabulation Areas (NTAs) to define neighborhoods because they matched the geographic codes in our data. In each NTA, we calculated the percentage of restaurants with at least one critical violation, using only restaurants whose critical-violation status was known. We included an NTA on the main map if at least 30 restaurants met that condition. We also calculated borough-wide percentages so readers could compare a neighborhood with the larger area it belongs to.
+
+Research Question 2. Differences within a grade. We began by comparing scores and critical violations among restaurants with the same letter grade. We then narrowed the comparison to pairs of Grade A restaurants that also had the same numerical score. For each pair, we could put the two records side by side and ask a more specific question: did inspectors cite the same number of critical violations, and did they describe the same problems?
+
+Research Question 3. Common critical violations. Our proposal left open what “most common” would mean. We decided to count how many distinct restaurants had been cited for each critical violation code at their selected inspection. We identified the ten codes affecting the most restaurants citywide, then looked at those same codes in every borough. For each code, we calculated the percentage of restaurants with known critical-violation status in that borough that had received the citation. Using percentages made it possible to compare boroughs with very different numbers of restaurants.
+
+## Alternative Strategies
+
+We could have included every eligible inspection. That approach would be useful for studying whether a restaurant received the same citation on repeated visits. For our comparison, though, a restaurant inspected several times would have had more opportunities to appear in the counts. We followed our original plan and used the latest eligible graded cycle inspection for each of the 21,070 restaurants. This gave each restaurant one observation, although the inspection dates varied.
+
+We also considered reporting results only by borough. That would have allowed restaurants in sparsely represented neighborhoods to contribute to a larger total, but readers would have lost the ability to see differences within a borough. At the other extreme, showing every neighborhood percentage could give too much weight to a handful of inspections. For example, in a neighborhood with five restaurants, changing the classification of just one would shift the percentage by 20 points. We kept both levels of analysis, used a minimum of 30 restaurants with known status for the main neighborhood map, and checked how many neighborhoods would remain if we set the minimum at 20 or 50.
+
+## References
+
+Nadler, D. W. (2014). Using logistic regression to model New York City restaurant grades over a two-year period. Epidemiology, Biostatistics and Public Health, 11(3), e9442. [Article](https://riviste.unimi.it/index.php/ebph/article/download/18031/15783)
+
+New York City Department of Health and Mental Hygiene. (n.d.-a). DOHMH New York City Restaurant Inspection Results [Data set]. NYC Open Data. Downloaded December 5, 2026. [Dataset](https://data.cityofnewyork.us/d/43nn-pn8j)
+
+New York City Department of Health and Mental Hygiene. (n.d.-b). Letter grading for restaurants. [NYC Health] (https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page)
+
+Wong, M. R., McKelvey, W., Ito, K., Schiff, C., Jacobson, J. B., & Kass, D. (2015). Impact of a letter-grade program on restaurant sanitary conditions and diner behavior in New York City. American Journal of Public Health, 105(3), e81–e87. [https://doi.org/10.2105/AJPH.2014.302404](https://doi.org/10.2105/AJPH.2014.302404)
