@@ -1,0 +1,353 @@
+---
+title: "RQ1: Geographic Patterns in Critical Violations"
+author: "P8105 Final Project Group"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(sf)
+library(scales)
+library(knitr)
+
+restaurant_latest <- readRDS(file.path("data", "restaurant_latest.rds"))
+violations_latest <- readRDS(file.path("data", "violations_latest.rds"))
+nta_boundaries <- st_read(file.path("data", "geographic", "nta_2010_boundaries.geojson"), quiet = TRUE)
+
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 7, fig.height = 4.5, dpi = 120,
+                      out.width = "100%")
+theme_set(theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank(), legend.position = "top"))
+
+reference_date <- as.Date("2026-12-05")
+grade_levels <- c("A", "B", "C")
+stopifnot(nrow(restaurant_latest) == 21070,
+          n_distinct(restaurant_latest$camis) == 21070,
+          setequal(unique(restaurant_latest$grade), grade_levels))
+
+wilson_ci <- function(critical, total) {
+  z <- qnorm(0.975)
+  p <- critical / total
+  denominator <- 1 + z^2 / total
+  center <- (p + z^2 / (2 * total)) / denominator
+  half_width <- z * sqrt(p * (1 - p) / total + z^2 / (4 * total^2)) / denominator
+  tibble(prevalence = p, lower = center - half_width, upper = center + half_width)
+}
+
+borough_counts <- restaurant_latest |>
+  filter(!is.na(boro), !is.na(has_critical)) |>
+  group_by(boro) |>
+  summarise(total_restaurants = n(),
+            critical_restaurants = sum(has_critical),
+            noncritical_restaurants = sum(!has_critical), .groups = "drop")
+borough_summary <- borough_counts |>
+  bind_cols(map2_dfr(borough_counts$critical_restaurants,
+                     borough_counts$total_restaurants, wilson_ci)) |>
+  arrange(desc(prevalence))
+
+overall_known <- restaurant_latest |> filter(!is.na(has_critical))
+overall_prevalence <- mean(overall_known$has_critical)
+overall_ci <- wilson_ci(sum(overall_known$has_critical), nrow(overall_known))
+
+borough_status <- restaurant_latest |>
+  filter(!is.na(boro), !is.na(has_critical)) |>
+  mutate(has_critical = factor(has_critical, levels = c(FALSE, TRUE))) |>
+  count(boro, has_critical) |>
+  pivot_wider(names_from = has_critical, values_from = n, values_fill = 0)
+chi_square <- chisq.test(as.matrix(borough_status |> select(-boro)))
+cramers_v <- sqrt(as.numeric(chi_square$statistic) / sum(borough_status |> select(-boro)))
+
+nta_restaurants <- restaurant_latest |>
+  filter(valid_nta, !is.na(has_critical)) |>
+  group_by(nta) |>
+  summarise(total_restaurants = n(),
+            critical_restaurants = sum(has_critical),
+            prevalence = mean(has_critical), .groups = "drop")
+
+nta_lookup <- nta_boundaries |>
+  st_drop_geometry() |>
+  select(nta = ntacode, nta_name = ntaname, nta_borough = boro_name)
+nta_summary <- nta_restaurants |>
+  left_join(nta_lookup, by = "nta") |>
+  mutate(matched_boundary = !is.na(nta_name))
+
+nta_match_summary <- tibble(
+  measure = c("Valid restaurant NTA codes", "Matched NTA codes", "Unmatched NTA codes",
+              "Restaurants with valid NTA", "Restaurants excluded for missing NTA"),
+  value = c(n_distinct(nta_restaurants$nta), sum(nta_summary$matched_boundary),
+            sum(!nta_summary$matched_boundary), sum(restaurant_latest$valid_nta),
+            sum(!restaurant_latest$valid_nta)))
+
+neighborhood_thresholds <- map_dfr(c(20, 30, 50), function(min_n) {
+  nta_summary |> filter(matched_boundary, total_restaurants >= min_n) |>
+    summarise(minimum_sample_size = min_n, neighborhoods = n(),
+              restaurants = sum(total_restaurants), .groups = "drop")
+})
+
+neighborhood_30 <- nta_summary |>
+  filter(matched_boundary, total_restaurants >= 30) |>
+  arrange(desc(prevalence))
+neighborhood_extremes <- bind_rows(
+  neighborhood_30 |> slice_head(n = 10) |> mutate(group = "Highest prevalence"),
+  neighborhood_30 |> slice_tail(n = 10) |> arrange(prevalence) |> mutate(group = "Lowest prevalence")) |>
+  mutate(label = paste0(nta_name, " (n=", total_restaurants, ")"))
+
+within_borough_summary <- neighborhood_30 |>
+  group_by(nta_borough) |>
+  summarise(neighborhoods = n(), minimum = min(prevalence), maximum = max(prevalence),
+            range = maximum - minimum, .groups = "drop")
+
+recent_three_year <- restaurant_latest |>
+  filter(inspection_date >= reference_date %m-% years(3), inspection_date <= reference_date)
+recent_borough_counts <- recent_three_year |>
+  filter(!is.na(boro), !is.na(has_critical)) |>
+  group_by(boro) |>
+  summarise(total_restaurants = n(), critical_restaurants = sum(has_critical), .groups = "drop") |>
+  ungroup()
+recent_borough_summary <- recent_borough_counts |>
+  bind_cols(map2_dfr(recent_borough_counts$critical_restaurants,
+                     recent_borough_counts$total_restaurants, wilson_ci))
+recent_nta_summary <- recent_three_year |>
+  filter(valid_nta, !is.na(has_critical)) |>
+  group_by(nta) |>
+  summarise(total_restaurants = n(), critical_restaurants = sum(has_critical),
+            prevalence = mean(has_critical), .groups = "drop") |>
+  left_join(nta_lookup, by = "nta") |>
+  filter(!is.na(nta_name), total_restaurants >= 30)
+recent_top10 <- recent_nta_summary |> slice_max(prevalence, n = 10, with_ties = FALSE)
+full_top10 <- neighborhood_30 |> slice_max(prevalence, n = 10, with_ties = FALSE)
+sensitivity_summary <- tibble(
+  measure = c("Full borough analysis restaurants", "Recent 3-year borough analysis restaurants",
+              "Full neighborhoods meeting n >= 30", "Recent neighborhoods meeting n >= 30",
+              "Overlap of full/recent top 10 neighborhoods"),
+  value = c(sum(borough_summary$total_restaurants), sum(recent_borough_summary$total_restaurants),
+            nrow(neighborhood_30), nrow(recent_nta_summary),
+            length(intersect(full_top10$nta, recent_top10$nta))))
+borough_sensitivity <- borough_summary |>
+  select(boro, full_prevalence = prevalence) |>
+  left_join(recent_borough_summary |> select(boro, recent_prevalence = prevalence), by = "boro") |>
+  mutate(delta_percentage_points = 100 * (recent_prevalence - full_prevalence))
+
+map_data <- nta_boundaries |>
+  left_join(nta_summary, by = c("ntacode" = "nta")) |>
+  mutate(map_status = case_when(is.na(total_restaurants) ~ "No restaurant data",
+                                total_restaurants < 30 ~ "Below n = 30",
+                                TRUE ~ "Observed prevalence"))
+```
+
+# Research Question
+
+How does the proportion of restaurants with at least one critical violation
+differ across neighborhoods and boroughs?
+
+This is a descriptive, observational analysis of 21,070 restaurants. The
+primary analysis uses the latest eligible graded inspection per CAMIS. Critical
+violation prevalence is not a causal effect and is not a food-poisoning risk
+estimate.
+
+# Methods
+
+Borough analysis includes restaurants with valid Borough and known critical
+status. Missing NTA or coordinates do not exclude a restaurant from this
+analysis. Neighborhood analysis uses valid four-character 2010 NTA codes such
+as `MN17` and `BK09`, and applies a minimum of 30 restaurants with known
+critical status.
+
+The official boundary source is the NYC Department of City Planning's 2010 NTA
+FeatureServer, layer 13, downloaded on 2026-12-05. It contains 195 polygons and
+the `ntacode` and `ntaname` fields used here. The 2010 boundaries were used
+because the restaurant data use four-character 2010 NTA codes; 2020 NTA codes
+were not mixed into the analysis.
+
+# Borough-level Analysis
+
+The table reports counts, prevalence, and 95% Wilson confidence intervals. The
+overall reference prevalence is calculated among all restaurants with known
+critical status (`r nrow(overall_known)` restaurants).
+
+```{r borough-table}
+kable(
+  borough_summary |>
+    mutate(across(c(prevalence, lower, upper), ~ percent(.x, accuracy = 0.1))),
+  col.names = c("Borough", "Total restaurants", "Critical", "Non-critical",
+                "Prevalence", "95% lower", "95% upper"),
+  caption = "Borough-level critical violation prevalence"
+)
+```
+
+```{r borough-plot}
+ggplot(borough_summary, aes(x = fct_reorder(boro, prevalence), y = prevalence)) +
+  geom_hline(yintercept = overall_prevalence, linetype = "dashed", color = "#636363") +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.15, color = "#2C7FB8") +
+  geom_point(size = 3, color = "#2C7FB8") +
+  geom_text(aes(label = paste0(percent(prevalence, accuracy = 0.1),
+                               " (n=", comma(total_restaurants), ")")),
+            hjust = -0.05, size = 3.3) +
+  coord_flip() +
+  scale_y_continuous(labels = percent, limits = c(0.75, 0.92),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Critical Violation Prevalence by Borough",
+       subtitle = paste0("Dashed line: overall known-status prevalence = ",
+                         percent(overall_prevalence, accuracy = 0.1)),
+       x = "Borough", y = "Restaurants with at least one critical violation")
+```
+
+Queens and Staten Island have the highest observed prevalence at approximately
+`r percent(max(borough_summary$prevalence), accuracy = 0.1)`, while Brooklyn has
+the lowest at `r percent(min(borough_summary$prevalence), accuracy = 0.1)`. The
+largest borough difference is approximately
+`r percent(max(borough_summary$prevalence) - min(borough_summary$prevalence), accuracy = 0.1)` percentage points.
+
+The exploratory chi-square test gives
+`r number(chi_square$statistic, accuracy = 0.01)` with
+`r chi_square$parameter` degrees of freedom and
+`r pvalue(chi_square$p.value, accuracy = 0.001)`. Cramer's V is
+`r number(cramers_v, accuracy = 0.001)`, indicating a small association despite
+the small p-value. The practical differences are therefore modest relative to
+the large sample size.
+
+# Neighborhood-level Analysis
+
+The 193 distinct non-missing restaurant NTA codes all matched the 2010 official
+boundary lookup; no valid NTA code was unmatched. The remaining 469 restaurants
+were excluded from neighborhood grouping because their NTA was missing.
+
+```{r nta-match-table}
+kable(nta_match_summary, col.names = c("Measure", "Count"),
+      caption = "NTA code and boundary matching results")
+```
+
+```{r threshold-table}
+kable(neighborhood_thresholds,
+      col.names = c("Minimum restaurants", "Neighborhoods", "Restaurants"),
+      caption = "Sensitivity to the minimum neighborhood sample size")
+```
+
+The primary neighborhood table uses the minimum sample size of 30.
+
+```{r neighborhood-table}
+kable(
+  neighborhood_30 |>
+    mutate(prevalence = percent(prevalence, accuracy = 0.1)) |>
+    select(nta, nta_name, nta_borough, total_restaurants, critical_restaurants, prevalence),
+  col.names = c("NTA", "Neighborhood", "Borough", "Restaurants", "Critical", "Prevalence"),
+  caption = "Neighborhood-level critical violation prevalence for n >= 30"
+)
+```
+
+```{r neighborhood-extremes}
+ggplot(neighborhood_extremes,
+       aes(x = fct_reorder(label, prevalence), y = prevalence, fill = group)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = percent(prevalence, accuracy = 0.1)), hjust = -0.05, size = 3) +
+  coord_flip() +
+  facet_wrap(~ group, scales = "free_y") +
+  scale_fill_manual(values = c("Highest prevalence" = "#D95F02",
+                               "Lowest prevalence" = "#1B9E77")) +
+  scale_y_continuous(labels = percent, limits = c(0, 1),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "Neighborhoods with the Highest and Lowest Critical Violation Prevalence",
+       x = NULL, y = "Critical violation prevalence")
+```
+
+The threshold sensitivity check shows how many neighborhoods remain at minimum
+sample sizes of 20, 30, and 50. The set of neighborhoods and extreme values
+should be interpreted with sample size in mind, especially near the threshold.
+
+```{r within-borough-plot}
+ggplot(neighborhood_30, aes(x = fct_reorder(nta_borough, prevalence), y = prevalence)) +
+  geom_boxplot(outlier.shape = NA, fill = "#D9EAF7", color = "#2C7FB8") +
+  geom_jitter(width = 0.12, alpha = 0.55, size = 1.8, color = "#2C7FB8") +
+  coord_flip() +
+  scale_y_continuous(labels = percent, limits = c(0.5, 1)) +
+  labs(title = "Within-Borough Variation Across Neighborhoods",
+       x = "Borough", y = "Neighborhood critical violation prevalence")
+```
+
+Neighborhood prevalence varies within boroughs, so borough averages do not
+fully describe the local pattern. These differences are descriptive and may
+reflect cuisine composition, inspection timing, or other characteristics that
+are not adjusted for here.
+
+# Geographic Visualization
+
+The choropleth uses the official 2010 NTA boundaries. Prevalence is shown only
+for neighborhoods with at least 30 restaurants and known critical status.
+Gray polygons indicate no restaurant data or insufficient sample size; they do
+not indicate zero critical violations. Borough analysis does not require a
+valid NTA or coordinate, while neighborhood analysis does not require a
+coordinate.
+
+```{r choropleth}
+observed_map <- map_data |> filter(map_status == "Observed prevalence")
+grey_map <- map_data |> filter(map_status != "Observed prevalence")
+
+ggplot() +
+  geom_sf(data = grey_map, fill = "grey85", color = "white", linewidth = 0.1) +
+  geom_sf(data = observed_map, aes(fill = prevalence), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(labels = percent, limits = c(0.6, 1), option = "C",
+                       name = "Critical violation prevalence", na.value = "grey85") +
+  labs(title = "NYC 2010 NTA Critical Violation Prevalence",
+       subtitle = "Gray: no restaurant data or fewer than 30 restaurants",
+       caption = "Source: NYC DCP 2010 NTA boundaries; downloaded 2026-12-05.") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold"), legend.position = "right")
+```
+
+# Sensitivity Analysis
+
+The recent three-year subset includes inspections dated from 2023-12-05
+through 2026-12-05. The table compares borough prevalence with the primary
+sample.
+
+```{r sensitivity-borough-table}
+kable(
+  borough_sensitivity |>
+    mutate(across(c(full_prevalence, recent_prevalence), ~ percent(.x, accuracy = 0.1)),
+           delta_percentage_points = number(delta_percentage_points, accuracy = 0.1)),
+  col.names = c("Borough", "Full prevalence", "Recent 3-year prevalence", "Difference (percentage points)"),
+  caption = "Full versus recent three-year borough prevalence"
+)
+```
+
+```{r sensitivity-summary-table}
+kable(sensitivity_summary, col.names = c("Measure", "Value"),
+      caption = "Sensitivity analysis sample sizes and neighborhood overlap")
+```
+
+The recent three-year results are similar to the primary borough pattern. The
+full and recent neighborhood comparisons should still be interpreted as
+sensitivity analyses because inspection timing differs across restaurants.
+
+# Key Findings
+
+Queens and Staten Island had the highest borough prevalence (about 86.9%),
+whereas Brooklyn had the lowest (about 82.7%), a difference of approximately
+4.2 percentage points. The chi-square test detected a statistical association,
+but Cramer's V was small, so the large sample size should not be confused with
+a large geographic difference.
+
+Among neighborhoods with at least 30 restaurants, prevalence ranged from about
+66.1% in West Concourse (n = 127) to 97.8% in Fordham South (n = 45). This
+within-borough variation shows why borough summaries alone do not capture all
+neighborhood-level patterns. The recent three-year sensitivity analysis keeps
+the broad borough ordering similar, supporting the primary descriptive pattern
+while not eliminating concerns about differing inspection dates.
+
+# Limitations
+
+This is a descriptive, observational analysis and does not establish causal
+geographic effects or estimate food-poisoning risk. Neighborhood sample sizes,
+missing NTA information, and inspection timing may affect prevalence estimates.
+Cuisine composition, restaurant characteristics, and other potential
+confounders were not adjusted for. The primary sample uses one eligible graded
+inspection per restaurant, so older selected inspections may not represent
+current conditions. The 2010 NTA boundaries match the four-character NTA codes
+in the cleaned data; they should not be mixed with the later 2020 NTA version.
