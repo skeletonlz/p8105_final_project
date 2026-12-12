@@ -19,13 +19,13 @@ navbar:
     - text: "Analysis"
       menu:
         - text: "Exploratory Analysis"
-          href: eda.html
+          href: https://skeletonlz.github.io/p8105_final_project/eda.html
         - text: "Geographic Analysis"
-          href: geographic_analysis.html
+          href: https://skeletonlz.github.io/p8105_final_project/geographic_analysis.html
         - text: "Within-grade Analysis"
-          href: within_grade_analysis.html
+          href: https://skeletonlz.github.io/p8105_final_project/within_grade_analysis.html
         - text: "Critical Violation Analysis"
-          href: violation_analysis.html
+          href: https://skeletonlz.github.io/p8105_final_project/violation_analysis.html
     - text: "Interactive Tools"
       menu:
         - text: "Explore Map"
