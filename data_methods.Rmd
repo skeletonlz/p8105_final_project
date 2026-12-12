@@ -1,0 +1,29 @@
+---
+title: "Data & Methods"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    css: styles.css
+---
+
+# Data source and snapshot
+
+The project uses the [NYC DOHMH Restaurant Inspection Results dataset](https://data.cityofnewyork.us/d/43nn-pn8j). The fixed raw snapshot was downloaded on December 5, 2026; its MD5 checksum is `9ade082bf2ed019af22071afe758e790`. The report reads the cleaned RDS files in `data/` and does not automatically download live data.
+
+# Cleaning and eligibility
+
+`download_data.R` documents raw-data acquisition and `clean_data.R` documents the reproducible cleaning workflow. Empty strings were converted to missing values, exact duplicates and invalid or placeholder dates were excluded, and missing geography was retained. The analysis uses the latest eligible Cycle Inspection / Initial Inspection or Cycle Inspection / Re-inspection with Grade A, B or C for each CAMIS. The selected record is not necessarily the restaurant's most recent inspection of any type.
+
+`restaurant_latest.rds` has one row per restaurant and selected inspection. `violations_latest.rds` has one row per distinct violation code within a selected inspection. A critical status is TRUE when at least one critical violation is recorded, FALSE when the available inspection information establishes no critical violation, and NA when the status is unknown. Missing NTA and coordinates do not remove restaurants from the primary dataset.
+
+# Final analysis sample
+
+The primary sample contains 21,070 unique restaurants and 51,449 violation records. It includes 19,053 Grade A, 1,604 Grade B and 413 Grade C restaurants. The recent three-year subset contains 20,716 restaurants and is used only for sensitivity analysis. The selected inspection dates range from February 11, 2015 to December 2, 2026.
+
+# Reproducibility
+
+To reproduce the fixed-snapshot report, install the required R packages, keep the cleaned RDS files and boundary file in their documented relative paths, and render `report.Rmd` or run `rmarkdown::render_site()`. Running `download_data.R` and `clean_data.R` is a separate workflow for rebuilding data and will not reproduce the fixed snapshot if the live source has changed.
+
+See the [complete Final Report](report.html) for statistical definitions, limitations and all results.

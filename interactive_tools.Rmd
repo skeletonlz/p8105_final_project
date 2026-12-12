@@ -1,0 +1,33 @@
+---
+title: "Interactive Tools"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    css: styles.css
+---
+
+# Explore Map
+
+The Shiny application includes an Explore Map for browsing the 21,070 selected restaurant inspections. It provides an OpenStreetMap basemap, clustered restaurant points, Grade A/B/C colors, Borough, grade, cuisine, critical-status, date and name/CAMIS filters, dynamic summaries, and a full-sample 2010 NTA prevalence layer. Restaurant details are matched to the selected inspection using `inspection_id`.
+
+# Compare Restaurants
+
+The Compare Restaurants page allows users to select two restaurants by name, CAMIS, address or Borough. It presents their selected grade, score, inspection date, recorded critical-code counts, shared and unique violation codes, and complete original descriptions. The illustrative examples are deliberately selected and are not safety rankings.
+
+# Interpretation
+
+Each restaurant is represented by its latest eligible graded inspection, which may not be its most recent inspection of any type. Historical inspection records do not establish current restaurant safety, and recorded critical violation prevalence is not a food-poisoning probability.
+
+# Local use and deployment status
+
+Run the application locally with:
+
+```r
+shiny::runApp("shiny_app")
+```
+
+The app reads the cleaned datasets and geographic files using relative paths. No public Shiny deployment URL is currently claimed. Before deployment, copy only the required cleaned datasets, boundary file, label dictionary and `app.R` into the hosting bundle; do not include raw CSV files, credentials or temporary files.
+
+See the [Shiny app README](https://github.com/skeletonlz/p8105_final_project/blob/main/shiny_app/README.md) for local setup details.

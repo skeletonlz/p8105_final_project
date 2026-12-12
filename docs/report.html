@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>What’s Behind the Grade?</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">What's Behind the Grade?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="eda.html">Exploratory Analysis</a>
+    </li>
+    <li>
+      <a href="geographic_analysis.html">Geographic Analysis</a>
+    </li>
+    <li>
+      <a href="within_grade_analysis.html">Within-grade Analysis</a>
+    </li>
+    <li>
+      <a href="violation_analysis.html">Critical Violation Analysis</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Interactive Tools
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="interactive_tools.html">Explore Map</a>
+    </li>
+    <li>
+      <a href="interactive_tools.html">Compare Restaurants</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/skeletonlz/p8105_final_project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">What’s Behind the Grade?</h1>
+<h3 class="subtitle">Understanding NYC Restaurant Inspection Records
+Beyond Letter Grades</h3>
+<h4 class="author"><p>Columbia University<br>P8105 Final Project · Fall
+2026<br>Xinying Zou (xz3593) · Chen Li (cl4946) · Rachel Liu (rl3721) ·
+Fan Bu (fb2731) · Yihui Luo (yl6378)</p></h4>
+
+</div>
+
+
+<style>
+:root { --navy: #173449; --blue: #32617E; --accent: #2879AD; --body: #374151; --muted: #64748B; --light: #F5F7FA; --border: #E2E8F0; }
+body { background: var(--light); color: var(--body); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.7; }
+.main-container { max-width: 1120px; background: #fff; padding: 34px 54px 64px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.title { color: var(--navy); font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+.subtitle { color: var(--blue); font-size: 20px; font-weight: 400; line-height: 1.35; margin-bottom: 18px; }
+.author { color: var(--muted); font-size: 14px; line-height: 1.55; white-space: pre-line; }
+h1, h2, h3, h4 { color: var(--navy); font-weight: 600; line-height: 1.25; }
+h1 { font-size: 28px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-top: 42px; }
+h2 { font-size: 22px; margin-top: 32px; }
+h3 { font-size: 18px; margin-top: 24px; }
+p { margin: 0 0 16px; }
+.caption, caption { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.report-overview { display: flex; gap: 14px; margin: 26px 0 36px; }
+.overview-card { flex: 1; background: var(--light); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 6px; padding: 14px 16px; }
+.overview-value { color: var(--navy); font-size: 25px; font-weight: 700; line-height: 1.15; }
+.overview-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.tocify { border: 1px solid var(--border); border-radius: 6px; background: #fff; box-shadow: none; }
+.tocify .tocify-item { color: var(--body); font-size: 13px; padding: 6px 12px; }
+.tocify .tocify-item.active, .tocify .tocify-item:hover { color: #fff; background: var(--accent); }
+.tocify .tocify-subheader { padding-left: 24px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 26px; font-size: 13px; line-height: 1.45; }
+thead th { background: var(--navy); color: #fff; font-weight: 600; padding: 9px 10px; border: 0; }
+tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:nth-child(even) { background: #F8FAFC; }
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.figure { margin: 24px auto 30px; }
+.figure img { display: block; margin: 0 auto; }
+.figure p.caption { margin-top: 8px; }
+#references p { padding-left: 28px; text-indent: -28px; margin-bottom: 12px; }
+a { color: var(--accent); }
+@media (max-width: 768px) {
+  .main-container { padding: 24px 20px 46px; border: 0; }
+  .title { font-size: 32px; }
+  .subtitle { font-size: 18px; }
+  h1 { font-size: 25px; }
+  .report-overview { flex-direction: column; }
+  .tocify { position: relative; width: 100%; margin-bottom: 20px; }
+  table { font-size: 12px; }
+}
+@media print {
+  body, .main-container { background: #fff; }
+  .main-container { border: 0; padding: 0; }
+  .figure, table { break-inside: avoid; }
+}
+</style>
+<div class="report-overview">
+<div class="overview-card">
+<div class="overview-value">
+21,070
+</div>
+<div class="overview-label">
+Restaurants
+</div>
+</div>
+<div class="overview-card">
+<div class="overview-value">
+84.3%
+</div>
+<div class="overview-label">
+Recorded critical prevalence
+</div>
+</div>
+<div class="overview-card">
+<div class="overview-value">
+43
+</div>
+<div class="overview-label">
+Distinct critical codes
+</div>
+</div>
+</div>
+<div id="motivation" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Motivation</h1>
+<p>New York City restaurant letter grades provide diners with a visible
+summary of inspection performance. The grade is useful, but it does not
+show the individual findings that produced the selected inspection
+score. Two restaurants can both receive an A while having different
+scores, critical violation counts, and violation types. This project
+examines what becomes visible when the inspection record is considered
+beyond the posted letter.</p>
+<p>We describe geographic patterns, variation among restaurants with the
+same grade and score, and the most common critical violation codes. The
+accompanying interactive tools provide additional context without
+replacing the official grading system or assessing current restaurant
+safety.</p>
+</div>
+<div id="related-work" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Related Work</h1>
+<p>New York City introduced restaurant letter grading in 2010. The
+official thresholds are A for 0–13 points, B for 14–27 points, and C for
+28 or more points <a
+href="https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page">NYC
+Department of Health and Mental Hygiene</a>. Prior work found that
+diners consider grades in dining decisions <a
+href="https://doi.org/10.2105/AJPH.2014.302404">Wong et al., 2015</a>
+and examined differences in NYC grades by restaurant type and location
+<a
+href="https://riviste.unimi.it/index.php/ebph/article/view/18031">Nadler,
+2014</a>. These sources motivated our focus on both geography and the
+detailed violations behind a grade.</p>
+<p>The primary data source is the <a
+href="https://data.cityofnewyork.us/d/43nn-pn8j">NYC DOHMH Restaurant
+Inspection Results dataset</a>. Neighborhood analysis uses the 2010 NTA
+boundary file documented in the repository. The report reads the fixed
+cleaned RDS files directly; <code>download_data.R</code> documents
+acquisition, while <code>clean_data.R</code> documents the reproducible
+cleaning workflow. Re-running the report reproduces this fixed snapshot
+without downloading live data or changing the cleaned datasets.</p>
+</div>
+<div id="initial-questions" class="section level1" number="3">
+<h1><span class="header-section-number">3</span> Initial Questions</h1>
+<ol style="list-style-type: decimal">
+<li>How does the proportion of restaurants with at least one recorded
+critical violation differ across neighborhoods and boroughs?</li>
+<li>How do inspection scores and recorded critical violations differ
+among restaurants with the same letter grade?</li>
+<li>Which types of critical violations are most common, and do their
+patterns vary by location?</li>
+</ol>
+<p>The questions were retained, but the analysis became more specific
+after the raw data structure was inspected. We moved from
+violation-level rows to one selected inspection per restaurant, defined
+inspection IDs from CAMIS, date, and inspection type, and aggregated
+violations without re-counting scores. The primary record is the latest
+eligible Cycle Inspection / Initial Inspection or Cycle Inspection /
+Re-inspection with Grade A, B, or C. Same-day re-inspections are
+prioritized.</p>
+<p>Neighborhood comparisons use matched 2010 NTA codes and a minimum of
+30 known-status restaurants. The recent three-year subset is a
+sensitivity analysis. Official violation codes, rather than an
+unstructured text model, define violation types. Same-grade and
+same-score comparisons were added to show why a grade and score do not
+uniquely identify recorded findings. These examples are deliberately
+selected, not random pairs.</p>
+</div>
+<div id="data" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> Data</h1>
+<p>The NYC DOHMH Restaurant Inspection Results data were downloaded on
+December 5, 2026. The raw CSV snapshot has MD5 checksum
+9ade082bf2ed019af22071afe758e790. Raw rows are violation-level records;
+one inspection can therefore appear in multiple rows. CAMIS identifies
+the restaurant, and inspection_id combines CAMIS, inspection date, and
+inspection type.</p>
+<p>The cleaning workflow standardized names, text, dates, and types;
+converted empty strings to missing values; removed 225 exact duplicates;
+excluded invalid and January 1, 1900 placeholder dates; and retained
+missing geography. The latest eligible graded inspection per CAMIS was
+selected. Six Grade–Score discrepancies were retained because
+administrative score updates are possible, although their individual
+causes were not confirmed.</p>
+<p>restaurant_latest.rds has one row per CAMIS. violations_latest.rds
+has one row per distinct violation code within a selected inspection.
+n_violations counts distinct codes. has_critical is TRUE when a critical
+violation is recorded, FALSE when the available records establish no
+critical violation, and NA when the status cannot be determined.
+Explicit no-violation records remain distinct from missing violation
+information. Invalid borough values were set to NA; missing NTA and
+coordinates do not remove restaurants.</p>
+<pre class="r"><code>data_table &lt;- tibble(
+  Dataset = c(&quot;Raw CSV&quot;, &quot;restaurant_latest&quot;, &quot;violations_latest&quot;),
+  Observation_unit = c(&quot;Violation-level source row&quot;, &quot;One selected inspection per CAMIS&quot;,
+                       &quot;One distinct code per selected inspection&quot;),
+  Rows = c(&quot;294,754&quot;, fmt_n(nrow(restaurant_latest)), fmt_n(nrow(violations_latest))),
+  Unique_CAMIS = c(&quot;31,526&quot;, fmt_n(n_distinct(restaurant_latest$camis)),
+                   fmt_n(n_distinct(violations_latest$camis))))
+names(data_table) &lt;- c(&quot;Dataset&quot;, &quot;Observation Unit&quot;, &quot;Rows&quot;, &quot;Unique Restaurants&quot;)
+kable(data_table, caption = &quot;Data structure and final analysis datasets.&quot;)</code></pre>
+<table>
+<caption>Data structure and final analysis datasets.</caption>
+<colgroup>
+<col width="20%" />
+<col width="48%" />
+<col width="9%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Dataset</th>
+<th align="left">Observation Unit</th>
+<th align="left">Rows</th>
+<th align="left">Unique Restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Raw CSV</td>
+<td align="left">Violation-level source row</td>
+<td align="left">294,754</td>
+<td align="left">31,526</td>
+</tr>
+<tr class="even">
+<td align="left">restaurant_latest</td>
+<td align="left">One selected inspection per CAMIS</td>
+<td align="left">21,070</td>
+<td align="left">21,070</td>
+</tr>
+<tr class="odd">
+<td align="left">violations_latest</td>
+<td align="left">One distinct code per selected inspection</td>
+<td align="left">51,449</td>
+<td align="left">20,912</td>
+</tr>
+</tbody>
+</table>
+<p>The final sample contains 21,070 unique restaurants, with selected
+inspection dates from February 11, 2015 to December 2, 2026. It contains
+51,449 violation records, including 25,135 critical records and 43
+distinct critical codes. The recent three-year subset contains 20,716
+restaurants.</p>
+</div>
+<div id="exploratory-analysis" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> Exploratory
+Analysis</h1>
+<p>The exploratory analysis uses restaurant-level records so restaurants
+with many violation rows do not receive extra weight.</p>
+<div id="grade-distribution" class="section level2" number="5.1">
+<h2><span class="header-section-number">5.1</span> Grade
+distribution</h2>
+<pre class="r"><code>grade_plot &lt;- count(restaurant_latest, grade) |&gt;
+  mutate(grade = factor(grade, levels = c(&quot;A&quot;, &quot;B&quot;, &quot;C&quot;)))
+ggplot(grade_plot, aes(grade, n, fill = grade)) + geom_col(width = .65) +
+  geom_text(aes(label = comma(n)), vjust = -.3) +
+  scale_fill_manual(values = grade_colors) + guides(fill = &quot;none&quot;) +
+  labs(title = &quot;Distribution of Restaurant Letter Grades&quot;, x = &quot;Grade&quot;, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/grade-plot-1.png" alt="" width="100%" /></p>
+<p>Grade A accounts for 19,053 of 21,070 restaurants (90.4%), followed
+by Grade B (1,604) and Grade C (413). This motivates RQ2’s emphasis on
+within-grade variation.</p>
+</div>
+<div id="scores-dates-and-recent-sensitivity" class="section level2"
+number="5.2">
+<h2><span class="header-section-number">5.2</span> Scores, dates, and
+recent sensitivity</h2>
+<pre class="r"><code>ggplot(restaurant_latest, aes(score)) +
+  geom_histogram(binwidth = 2, boundary = 0, fill = &quot;#2C7FB8&quot;, color = &quot;white&quot;) +
+  labs(title = &quot;Selected Inspection Scores&quot;, x = &quot;Score&quot;, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/score-plot-1.png" alt="" width="100%" /></p>
+<p>The overall mean score is 11.14, the median is 11, and the IQR is 5;
+scores range from 0 to 154. The distribution has a long upper tail.
+Because grade and score are institutionally linked, cross-grade score
+differences are not treated as an independent research finding.</p>
+<pre class="r"><code>ggplot(year_counts, aes(year, n)) + geom_col(fill = &quot;#2C7FB8&quot;) +
+  labs(title = &quot;Restaurants by Selected Inspection Year&quot;, x = &quot;Year&quot;, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/date-plot-1.png" alt="" width="100%" /></p>
+<p>The recent three-year subset contains 20,716 restaurants (98.3%). Its
+mean score is 11.15 versus 11.14 in the full sample, the median is 11 in
+both samples, and recorded critical prevalence is 84.4% versus 84.3%.
+The full sample is retained as primary, with the recent subset used for
+sensitivity analysis.</p>
+<pre class="r"><code>kable(sample_comparison |&gt;
+  mutate(Recorded_critical_prevalence = fmt_pct(Recorded_critical_prevalence),
+         Mean_score = round(Mean_score, 2)) |&gt;
+  rename(`Recorded Critical Prevalence` = Recorded_critical_prevalence,
+         `Mean Score` = Mean_score, `Median Score` = Median_score),
+  caption = &quot;Full-sample and recent three-year sensitivity comparison.&quot;)</code></pre>
+<table>
+<caption>Full-sample and recent three-year sensitivity
+comparison.</caption>
+<colgroup>
+<col width="27%" />
+<col width="13%" />
+<col width="32%" />
+<col width="12%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Sample</th>
+<th align="right">Restaurants</th>
+<th align="left">Recorded Critical Prevalence</th>
+<th align="right">Mean Score</th>
+<th align="right">Median Score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Full sample</td>
+<td align="right">21070</td>
+<td align="left">84.3%</td>
+<td align="right">11.14</td>
+<td align="right">11</td>
+</tr>
+<tr class="even">
+<td align="left">Recent three-year sample</td>
+<td align="right">20716</td>
+<td align="left">84.4%</td>
+<td align="right">11.15</td>
+<td align="right">11</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="critical-status-and-geography" class="section level2"
+number="5.3">
+<h2><span class="header-section-number">5.3</span> Critical status and
+geography</h2>
+<pre class="r"><code>status_plot &lt;- restaurant_latest |&gt;
+  mutate(status = case_when(has_critical ~ &quot;At least one recorded&quot;,
+                            !has_critical ~ &quot;None recorded&quot;,
+                            TRUE ~ &quot;Unknown&quot;)) |&gt;
+  count(status)
+ggplot(status_plot, aes(status, n, fill = status)) + geom_col() +
+  geom_text(aes(label = comma(n)), vjust = -.3) +
+  scale_fill_manual(values = c(&quot;At least one recorded&quot; = &quot;#D95F02&quot;,
+    &quot;None recorded&quot; = &quot;#2C7FB8&quot;, &quot;Unknown&quot; = &quot;#999999&quot;)) +
+  guides(fill = &quot;none&quot;) + labs(title = &quot;Recorded Critical Violation Status&quot;,
+  x = NULL, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/critical-plot-1.png" alt="" width="100%" /></p>
+<p>At least one critical violation was recorded for 17,760 restaurants
+(84.3%); 3,310 had none recorded. This is recorded-inspection
+prevalence, not current safety or food-poisoning risk. Manhattan has
+8,239 restaurants, Brooklyn 5,349, Queens 4,757, the Bronx 1,949, and
+Staten Island 756; 20 restaurants have missing borough information.
+There are 469 restaurants without a valid NTA and 20,601 with valid
+coordinates.</p>
+</div>
+</div>
+<div id="additional-analysis" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Additional
+Analysis</h1>
+<div id="geographic-analysis-rq1" class="section level2" number="6.1">
+<h2><span class="header-section-number">6.1</span> Geographic Analysis —
+RQ1</h2>
+<p>We include restaurants with valid Borough and known critical status
+for borough analysis. Neighborhood analysis additionally requires a
+matched 2010 NTA and at least 30 known-status restaurants. We report
+Wilson intervals, an exploratory Pearson chi-square test, and Cramér’s
+V. These describe association, not causation.</p>
+<pre class="r"><code>kable(transmute(borough_summary, Borough = boro, Restaurants = n,
+  `At Least One Critical` = critical, `No Recorded Critical` = noncritical,
+  Prevalence = fmt_pct(prevalence),
+  `Wilson 95% CI` = paste(fmt_pct(lower), fmt_pct(upper), sep = &quot;–&quot;)),
+  caption = &quot;Recorded critical violation prevalence by borough.&quot;)</code></pre>
+<table>
+<caption>Recorded critical violation prevalence by borough.</caption>
+<colgroup>
+<col width="14%" />
+<col width="12%" />
+<col width="23%" />
+<col width="22%" />
+<col width="11%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">Restaurants</th>
+<th align="right">At Least One Critical</th>
+<th align="right">No Recorded Critical</th>
+<th align="left">Prevalence</th>
+<th align="left">Wilson 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">756</td>
+<td align="right">657</td>
+<td align="right">99</td>
+<td align="left">86.9%</td>
+<td align="left">84.3%–89.1%</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">4757</td>
+<td align="right">4133</td>
+<td align="right">624</td>
+<td align="left">86.9%</td>
+<td align="left">85.9%–87.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">1949</td>
+<td align="right">1647</td>
+<td align="right">302</td>
+<td align="left">84.5%</td>
+<td align="left">82.8%–86.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Manhattan</td>
+<td align="right">8239</td>
+<td align="right">6885</td>
+<td align="right">1354</td>
+<td align="left">83.6%</td>
+<td align="left">82.8%–84.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">Brooklyn</td>
+<td align="right">5349</td>
+<td align="right">4422</td>
+<td align="right">927</td>
+<td align="left">82.7%</td>
+<td align="left">81.6%–83.7%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(borough_summary, aes(fct_reorder(boro, prevalence), prevalence)) +
+  geom_hline(yintercept = overall_prevalence, linetype = &quot;dashed&quot;) +
+  geom_col(fill = &quot;#2C7FB8&quot;) +
+  geom_text(aes(label = paste0(fmt_pct(prevalence), &quot; (n=&quot;, comma(n), &quot;)&quot;)),
+            hjust = -.05) +
+  coord_flip() + scale_y_continuous(labels = label_percent(), limits = c(0, 1)) +
+  labs(title = &quot;Recorded Critical Violation Prevalence by Borough&quot;,
+       subtitle = paste0(&quot;Dashed line: overall known-status prevalence = &quot;,
+                         fmt_pct(overall_prevalence)),
+       x = NULL, y = &quot;Prevalence&quot;)</code></pre>
+<p><img src="report_files/figure-html/borough-plot-1.png" alt="" width="100%" /></p>
+<p>Staten Island and Queens are highest at 86.9%; Brooklyn is lowest at
+82.7%, a spread of 4.2 percentage points. The association is
+statistically detectable, chi-square(4) = 41.99, p &lt; 0.001, but
+Cramér’s V is 0.045, indicating modest practical separation.</p>
+<p>All 193 valid NTA codes matched the boundary file. The n &gt;= 30
+threshold retains 161 neighborhoods and 20,009 restaurants. Prevalence
+ranges from 66.1% in West Concourse (n = 127) to 97.8% in Fordham South
+(n = 45). The recent three-year subset shows similar borough patterns;
+neighborhood rankings remain sensitive to sample size and timing.</p>
+<pre class="r"><code>ggplot(nta_map) + geom_sf(aes(fill = prevalence), color = &quot;white&quot;, linewidth = .12) +
+  scale_fill_viridis_c(labels = label_percent(), na.value = &quot;grey85&quot;,
+                       name = &quot;Prevalence&quot;) + theme_void()</code></pre>
+<div class="figure">
+<img src="report_files/figure-html/nta-map-1.png" alt="Recorded critical violation prevalence by matched 2010 NTA. Gray indicates insufficient eligible data." width="100%" />
+<p class="caption">
+Recorded critical violation prevalence by matched 2010 NTA. Gray
+indicates insufficient eligible data.
+</p>
+</div>
+</div>
+<div id="within-grade-analysis-rq2" class="section level2" number="6.2">
+<h2><span class="header-section-number">6.2</span> Within-grade Analysis
+— RQ2</h2>
+<p>We summarize score and recorded critical-code counts by grade, then
+focus on Grade A and on matched pairs with identical grades and scores.
+Grade and score are institutionally linked, so within-grade
+heterogeneity is the main result.</p>
+<pre class="r"><code>kable(transmute(grade_summary, Grade = grade, Restaurants = n, Mean = round(mean, 2),
+  SD = round(sd, 2), Median = median, IQR = iqr, Minimum = minimum,
+  Maximum = maximum, `Recorded Critical Prevalence` = fmt_pct(prevalence)),
+  caption = &quot;Inspection score and recorded critical violation summaries by grade.&quot;)</code></pre>
+<table style="width:100%;">
+<caption>Inspection score and recorded critical violation summaries by
+grade.</caption>
+<colgroup>
+<col width="6%" />
+<col width="13%" />
+<col width="6%" />
+<col width="6%" />
+<col width="8%" />
+<col width="4%" />
+<col width="9%" />
+<col width="9%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Restaurants</th>
+<th align="right">Mean</th>
+<th align="right">SD</th>
+<th align="right">Median</th>
+<th align="right">IQR</th>
+<th align="right">Minimum</th>
+<th align="right">Maximum</th>
+<th align="left">Recorded Critical Prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="right">9.59</td>
+<td align="right">3.32</td>
+<td align="right">11</td>
+<td align="right">5</td>
+<td align="right">0</td>
+<td align="right">27</td>
+<td align="left">82.6%</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="right">21.77</td>
+<td align="right">3.80</td>
+<td align="right">22</td>
+<td align="right">6</td>
+<td align="right">7</td>
+<td align="right">27</td>
+<td align="left">100.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="right">41.46</td>
+<td align="right">13.35</td>
+<td align="right">38</td>
+<td align="right">12</td>
+<td align="right">24</td>
+<td align="right">154</td>
+<td align="left">100.0%</td>
+</tr>
+</tbody>
+</table>
+<p>Grade A has mean 9.59, SD 3.32, median 11, and IQR 5. Grade B has
+mean 21.77, SD 3.8, median 22, and IQR 6. Grade C has mean 41.46, SD
+13.35, median 38, and IQR 12. Grade A has 15,743 restaurants with
+critical violations and 3,310 without; Grade B and C prevalence are both
+100% in this selected sample. These are descriptive results and do not
+measure current safety.</p>
+<pre class="r"><code>grade_a_counts &lt;- restaurant_latest |&gt;
+  filter(grade == &quot;A&quot;) |&gt;
+  count(n_critical, name = &quot;Restaurants&quot;) |&gt;
+  arrange(n_critical)
+kable(mutate(grade_a_counts, Percentage = fmt_pct(Restaurants / sum(Restaurants))),
+      col.names = c(&quot;Recorded critical codes&quot;, &quot;Restaurants&quot;, &quot;Percentage&quot;),
+      caption = &quot;Recorded critical violation-code counts among Grade A restaurants.&quot;)</code></pre>
+<table>
+<caption>Recorded critical violation-code counts among Grade A
+restaurants.</caption>
+<thead>
+<tr class="header">
+<th align="right">Recorded critical codes</th>
+<th align="right">Restaurants</th>
+<th align="left">Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">3310</td>
+<td align="left">17.4%</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right">12274</td>
+<td align="left">64.4%</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right">3440</td>
+<td align="left">18.1%</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="right">25</td>
+<td align="left">0.1%</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="left">0.0%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(grade_a_counts, aes(factor(n_critical), Restaurants)) +
+  geom_col(fill = &quot;#2C7FB8&quot;) +
+  geom_text(aes(label = comma(Restaurants)), vjust = -.25) +
+  labs(title = &quot;Recorded Critical-Code Counts Among Grade A Restaurants&quot;,
+       x = &quot;Recorded critical codes&quot;, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/grade-a-critical-counts-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>ggplot(restaurant_latest, aes(grade, score, fill = grade)) +
+  geom_boxplot(outlier.alpha = .25) + scale_fill_manual(values = grade_colors) +
+  guides(fill = &quot;none&quot;) + labs(title = &quot;Inspection Scores Within Letter Grade&quot;,
+  x = &quot;Grade&quot;, y = &quot;Score&quot;)</code></pre>
+<p><img src="report_files/figure-html/score-boxplot-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>kable(transmute(pair_table, Pair = pair, CAMIS = camis, Restaurant = dba,
+  Grade = grade, Score = score, `Inspection Date` = inspection_date,
+  `Recorded Critical Codes` = n_critical, `Recorded Violation Codes` = n_violations),
+  caption = &quot;Deliberately selected Grade A pairs with identical scores.&quot;)</code></pre>
+<table>
+<caption>Deliberately selected Grade A pairs with identical
+scores.</caption>
+<colgroup>
+<col width="11%" />
+<col width="6%" />
+<col width="28%" />
+<col width="4%" />
+<col width="4%" />
+<col width="11%" />
+<col width="16%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Pair</th>
+<th align="left">CAMIS</th>
+<th align="left">Restaurant</th>
+<th align="left">Grade</th>
+<th align="right">Score</th>
+<th align="left">Inspection Date</th>
+<th align="right">Recorded Critical Codes</th>
+<th align="right">Recorded Violation Codes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Grade A, score 5</td>
+<td align="left">41470237</td>
+<td align="left">RUINAS DE COPAN</td>
+<td align="left">A</td>
+<td align="right">5</td>
+<td align="left">2026-11-30</td>
+<td align="right">0</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 5</td>
+<td align="left">50122743</td>
+<td align="left">ROKA MODERN MEDITERRANEAN</td>
+<td align="left">A</td>
+<td align="right">5</td>
+<td align="left">2026-02-04</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Grade A, score 6</td>
+<td align="left">50149513</td>
+<td align="left">CHINA HOUSE</td>
+<td align="left">A</td>
+<td align="right">6</td>
+<td align="left">2026-11-24</td>
+<td align="right">0</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 6</td>
+<td align="left">50009079</td>
+<td align="left">TING FAI CUISINE</td>
+<td align="left">A</td>
+<td align="right">6</td>
+<td align="left">2026-10-22</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Grade A, score 7</td>
+<td align="left">40483597</td>
+<td align="left">RICHARD ROGERS THEATRE</td>
+<td align="left">A</td>
+<td align="right">7</td>
+<td align="left">2026-12-02</td>
+<td align="right">0</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 7</td>
+<td align="left">40391284</td>
+<td align="left">BAR ASSOCIATION OF THE CITY OF NY KITCHEN</td>
+<td align="left">A</td>
+<td align="right">7</td>
+<td align="left">2026-11-18</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+</tbody>
+</table>
+<p>For Score 6, China House (CAMIS 50149513) and Ting Fai Cuisine (CAMIS
+50009079) each have two recorded violation codes. China House has 0
+critical codes (10B and 10F), while Ting Fai Cuisine has 2 (04K and
+04M). The Score 5 and Score 7 pairs show the same type of within-grade
+difference. These examples add detail beyond grade and score but are not
+random comparisons or judgments about current safety.</p>
+</div>
+<div id="critical-violation-type-analysis-rq3" class="section level2"
+number="6.3">
+<h2><span class="header-section-number">6.3</span> Critical Violation
+Type Analysis — RQ3</h2>
+<p>We use official violation codes and preserve original descriptions.
+Each restaurant–inspection–code combination contributes once.
+Restaurant-level recorded prevalence uses all restaurants with known
+critical status as the denominator, including restaurants with no
+recorded critical violations. Because restaurants can have multiple
+codes, type-specific prevalences can sum above 100%.</p>
+<pre class="r"><code>kable(transmute(top_codes, Code = violation_code, Violation_type = short_label,
+  `Affected Restaurants` = affected, `Recorded Prevalence` = fmt_pct(prevalence),
+  `Original Description` = original_description) |&gt;
+  rename(`Violation Type` = Violation_type),
+  caption = &quot;Top critical violation codes by affected restaurants.&quot;)</code></pre>
+<table>
+<caption>Top critical violation codes by affected restaurants.</caption>
+<colgroup>
+<col width="1%" />
+<col width="13%" />
+<col width="5%" />
+<col width="5%" />
+<col width="73%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="left">Violation Type</th>
+<th align="right">Affected Restaurants</th>
+<th align="left">Recorded Prevalence</th>
+<th align="left">Original Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">06D</td>
+<td align="left">Food contact surface not sanitized</td>
+<td align="right">4019</td>
+<td align="left">19.1%</td>
+<td align="left">Food contact surface not properly washed, rinsed and
+sanitized after each use and following any activity when contamination
+may have occurred.</td>
+</tr>
+<tr class="even">
+<td align="left">06C</td>
+<td align="left">Food or equipment not protected from contamination</td>
+<td align="right">3660</td>
+<td align="left">17.4%</td>
+<td align="left">Food, supplies, or equipment not protected from
+potential source of contamination during storage, preparation,
+transportation, display, service or from customer’s refillable, reusable
+container. Condiments not in single-service containers or dispensed
+directly by the vendor.</td>
+</tr>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="left">Cold food above safe temperature</td>
+<td align="right">3207</td>
+<td align="left">15.2%</td>
+<td align="left">Cold TCS food item held above 41 °F; smoked or
+processed fish held above 38 °F; intact raw eggs held above 45 °F; or
+reduced oxygen packaged (ROP) TCS foods held above required temperatures
+except during active necessary preparation.</td>
+</tr>
+<tr class="even">
+<td align="left">02B</td>
+<td align="left">Hot food below safe holding temperature</td>
+<td align="right">2610</td>
+<td align="left">12.4%</td>
+<td align="left">Hot TCS food item not held at or above 140 °F.</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="left">Evidence of mice</td>
+<td align="right">2016</td>
+<td align="left">9.6%</td>
+<td align="left">Evidence of mice or live mice in establishment’s food
+or non-food areas.</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="left">Evidence of flies</td>
+<td align="right">1815</td>
+<td align="left">8.6%</td>
+<td align="left">Filth flies or food/refuse/sewage associated with
+(FRSA) flies or other nuisance pests in establishment’s food and/or
+non-food areas. FRSA flies include house flies, blow flies, bottle
+flies, flesh flies, drain flies, Phorid flies and fruit flies.</td>
+</tr>
+<tr class="odd">
+<td align="left">06F</td>
+<td align="left">Improperly stored wiping cloths</td>
+<td align="right">1072</td>
+<td align="left">5.1%</td>
+<td align="left">Wiping cloths not stored clean and dry, or in a
+sanitizing solution, between uses.</td>
+</tr>
+<tr class="even">
+<td align="left">06E</td>
+<td align="left">Sanitized equipment not maintained</td>
+<td align="right">1019</td>
+<td align="left">4.8%</td>
+<td align="left">Sanitized equipment or utensil, including in-use food
+dispensing utensil, improperly used or stored.</td>
+</tr>
+<tr class="odd">
+<td align="left">04A</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+<td align="right">953</td>
+<td align="left">4.5%</td>
+<td align="left">Food Protection Certificate (FPC) not held by manager
+or supervisor of food operations.</td>
+</tr>
+<tr class="even">
+<td align="left">04H</td>
+<td align="left">Raw or prepared food is adulterated</td>
+<td align="right">847</td>
+<td align="left">4.0%</td>
+<td align="left">Raw, cooked or prepared food is adulterated,
+contaminated, cross-contaminated, or not discarded in accordance with
+HACCP plan.</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(top_codes, aes(fct_reorder(paste0(violation_code, &quot; — &quot;, short_label),
+                                  prevalence), prevalence)) +
+  geom_col(fill = &quot;#2C7FB8&quot;) +
+  geom_text(aes(label = paste0(fmt_pct(prevalence), &quot; (&quot;, comma(affected), &quot;)&quot;)),
+            hjust = -.05, size = 3) + coord_flip() +
+  scale_y_continuous(labels = label_percent(),
+                     expand = expansion(mult = c(0, .25))) +
+  labs(title = &quot;Top Recorded Critical Violation Types&quot;, x = NULL,
+       y = &quot;Recorded prevalence&quot;)</code></pre>
+<p><img src="report_files/figure-html/top-code-plot-1.png" alt="" width="100%" /></p>
+<p>The most common codes are 06D (food-contact surface not sanitized;
+4,019 restaurants, 19.1%), 06C (food or equipment not protected from
+contamination; 3,660, 17.4%), and 02G (cold food above safe temperature;
+3,207, 15.2%). The same citywide Top 10 codes are used for borough
+comparisons, with borough-specific known-status denominators.</p>
+<pre class="r"><code>ggplot(borough_codes, aes(violation_code, fct_reorder(boro, prevalence),
+                          fill = prevalence)) +
+  geom_tile(color = &quot;white&quot;) + geom_text(aes(label = fmt_pct(prevalence)), size = 3) +
+  scale_fill_viridis_c(labels = label_percent(), name = &quot;Prevalence&quot;) +
+  labs(title = &quot;Top Critical Violation Prevalence by Borough&quot;,
+       x = &quot;Violation code&quot;, y = NULL)</code></pre>
+<p><img src="report_files/figure-html/violation-heatmap-1.png" alt="" width="100%" /></p>
+<p>The heatmap shows that individual code patterns can vary more than
+the aggregate critical-status outcome. Grade A restaurants show the same
+leading themes—food-contact sanitation, contamination protection, and
+temperature control—while individual restaurants with the same grade may
+have different combinations.</p>
+<div id="sensitivity-analysis" class="section level3" number="6.3.1">
+<h3><span class="header-section-number">6.3.1</span> Sensitivity
+analysis</h3>
+<p>The recent three-year sample contains 20,716 restaurants and has
+84.4% recorded critical prevalence versus 84.3% in the full sample, a
+difference of 0.1 percentage points. All 10 citywide Top 10 violation
+codes also appear in the recent-sample Top 10. The Borough ordering is
+broadly similar, although neighborhood rankings remain more sensitive to
+sample size and timing. These checks support the full sample as primary
+while showing that conclusions are not driven only by older selected
+inspections.</p>
+</div>
+</div>
+</div>
+<div id="interactive-tools" class="section level1" number="7">
+<h1><span class="header-section-number">7</span> Interactive Tools</h1>
+<p><strong>Explore Map</strong> displays clustered restaurant markers,
+Grade A/B/C colors, Borough, Grade, Cuisine, critical-status, date,
+restaurant-name, and CAMIS filters, dynamic summaries, a full-sample
+2010 NTA prevalence layer, and inspection details matched by
+inspection_id. It uses an OpenStreetMap basemap and distinguishes
+historical records from current safety assessments.</p>
+<p><strong>Compare Restaurants</strong> provides searchable selection by
+name, CAMIS, address, or Borough. It shows two selected inspections side
+by side, including Grade, score, inspection date, recorded critical-code
+count, shared and unique codes, and complete original descriptions. The
+Score 5, 6, and 7 examples are deliberately selected illustrative
+comparisons. No public deployment URL is claimed because repository QA
+documents local testing only.</p>
+</div>
+<div id="discussion" class="section level1" number="8">
+<h1><span class="header-section-number">8</span> Discussion</h1>
+<p>The three analyses show what becomes visible at different levels of
+detail. Grade A dominates the sample, but restaurants with the same
+grade—and even the same score—can have different recorded critical-code
+counts and types. Borough-level prevalence differences are statistically
+detectable but modest in practical terms: the observed spread is 4.2
+percentage points, and Cramér’s V is 0.045. The most common recorded
+codes concern food-contact sanitation, contamination protection, and
+temperature control.</p>
+<p>These findings support using the official grade as a starting point
+and the inspection record as additional context. The chi-square test
+treats restaurants as independent observations; clustered inspections,
+neighborhood-level spatial dependence, and shared inspection practices
+may reduce the validity of that simplifying assumption. The
+statistically detectable Borough association therefore should not be
+interpreted as a large practical difference or a causal geographic
+effect. Administrative selection also matters: the sample contains one
+latest eligible graded inspection per CAMIS, not every inspection and
+not necessarily the most recent inspection of any type. Dates, cuisine
+composition, restaurant characteristics, inspection practices, and
+enforcement may differ. Missing geographic information and small
+neighborhood denominators limit geographic comparisons. Six Grade–Score
+discrepancies were retained because administrative updates are possible,
+but their causes were not confirmed. The matched pairs are illustrative,
+not representative, and no conclusion concerns current restaurant safety
+or food-poisoning probability.</p>
+<p>Alternative work could use repeated inspections to study change over
+time, model grade or score with covariate adjustment, or match
+restaurants more systematically. Those approaches answer different
+questions and require additional assumptions. Future work could add
+temporal analyses and a within-grade explorer while preserving explicit
+dates and denominators.</p>
+</div>
+<div id="references" class="section level1" number="9">
+<h1><span class="header-section-number">9</span> References</h1>
+<p>New York City Department of Health and Mental Hygiene. (n.d.).
+<em>Letter grading for restaurants</em>. NYC Health. <a
+href="https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page"
+class="uri">https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page</a></p>
+<p>New York City Department of Health and Mental Hygiene. (n.d.).
+<em>DOHMH New York City Restaurant Inspection Results</em> [Data set].
+NYC Open Data. Snapshot downloaded December 5, 2026. <a
+href="https://data.cityofnewyork.us/d/43nn-pn8j"
+class="uri">https://data.cityofnewyork.us/d/43nn-pn8j</a></p>
+<p>Nadler, D. W. (2014). Using logistic regression to model New York
+City restaurant grades over a two-year period. <em>Epidemiology,
+Biostatistics and Public Health, 11</em>(3), e9442. <a
+href="https://doi.org/10.2427/9442"
+class="uri">https://doi.org/10.2427/9442</a></p>
+<p>Wong, M. R., McKelvey, W., Ito, K., Schiff, C., Jacobson, J. B.,
+&amp; Kass, D. (2015). Impact of a letter-grade program on restaurant
+sanitary conditions and diner behavior in New York City. <em>American
+Journal of Public Health, 105</em>(3), e81–e87. <a
+href="https://doi.org/10.2105/AJPH.2014.302404"
+class="uri">https://doi.org/10.2105/AJPH.2014.302404</a></p>
+<p>NYC Department of City Planning. (n.d.). <em>Neighborhood Tabulation
+Areas</em>. 2010 boundary file used in the repository. <a
+href="https://www.nyc.gov/site/planning/data-maps/open-data/districts-download-metadata.page"
+class="uri">https://www.nyc.gov/site/planning/data-maps/open-data/districts-download-metadata.page</a></p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

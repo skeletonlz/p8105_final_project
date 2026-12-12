@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="P8105 Final Project Group" />
+
+
+<title>Exploratory Data Analysis of NYC Restaurant Inspections</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">What's Behind the Grade?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="eda.html">Exploratory Analysis</a>
+    </li>
+    <li>
+      <a href="geographic_analysis.html">Geographic Analysis</a>
+    </li>
+    <li>
+      <a href="within_grade_analysis.html">Within-grade Analysis</a>
+    </li>
+    <li>
+      <a href="violation_analysis.html">Critical Violation Analysis</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Interactive Tools
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="interactive_tools.html">Explore Map</a>
+    </li>
+    <li>
+      <a href="interactive_tools.html">Compare Restaurants</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/skeletonlz/p8105_final_project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Exploratory Data Analysis of NYC Restaurant
+Inspections</h1>
+<h4 class="author">P8105 Final Project Group</h4>
+
+</div>
+
+
+<div id="overview" class="section level1">
+<h1>Overview</h1>
+<p>This report describes the unified cleaned datasets used for the
+project. The analysis is descriptive and uses one latest eligible graded
+inspection per CAMIS in <code>restaurant_latest</code>. It is not
+intended to represent every restaurant in New York City, and the results
+do not provide causal or food-poisoning risk inferences.</p>
+</div>
+<div id="dataset-characteristics" class="section level1">
+<h1>Dataset Characteristics</h1>
+<p>The cleaned restaurant-level dataset contains 21,070 unique CAMIS
+values. The selected inspection dates range from 2015-02-11 to
+2026-12-02. The violation-level dataset contains 51,449 distinct
+violation-code records from the selected inspections.</p>
+<pre class="r"><code>kable(descriptive_summary,
+      col.names = c(&quot;Statistic&quot;, &quot;Value&quot;, &quot;Denominator&quot;),
+      caption = &quot;Descriptive summary of the restaurant-level analysis dataset&quot;)</code></pre>
+<table>
+<caption>Descriptive summary of the restaurant-level analysis
+dataset</caption>
+<colgroup>
+<col width="33%" />
+<col width="29%" />
+<col width="36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Statistic</th>
+<th align="left">Value</th>
+<th align="left">Denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Total restaurants</td>
+<td align="left">21,070</td>
+<td align="left">All unique CAMIS</td>
+</tr>
+<tr class="even">
+<td align="left">Inspection date range</td>
+<td align="left">2015-02-11 to 2026-12-02</td>
+<td align="left">All selected inspections</td>
+</tr>
+<tr class="odd">
+<td align="left">Mean inspection score</td>
+<td align="left">11.14</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="even">
+<td align="left">SD of inspection score</td>
+<td align="left">6.58</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="odd">
+<td align="left">Median inspection score</td>
+<td align="left">11.00</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="even">
+<td align="left">IQR of inspection score</td>
+<td align="left">5.00</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="odd">
+<td align="left">Minimum inspection score</td>
+<td align="left">0.00</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="even">
+<td align="left">Maximum inspection score</td>
+<td align="left">154.00</td>
+<td align="left">Restaurants with non-missing score</td>
+</tr>
+<tr class="odd">
+<td align="left">Restaurants with at least one critical violation</td>
+<td align="left">17,760 (84.3% of known-status restaurants)</td>
+<td align="left">Known Critical status denominator</td>
+</tr>
+<tr class="even">
+<td align="left">Restaurants with valid coordinates and NTA</td>
+<td align="left">20,601 (97.8%)</td>
+<td align="left">All restaurants; both valid coordinates and valid
+NTA</td>
+</tr>
+</tbody>
+</table>
+<p>The grade, borough, inspection type, critical-count, and
+missing-value tables below use restaurants as the denominator unless
+otherwise stated.</p>
+<pre class="r"><code>kable(grade_distribution |&gt; mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Grade&quot;, &quot;Restaurants&quot;, &quot;Percent of restaurants&quot;),
+      caption = &quot;Restaurant grade distribution&quot;)</code></pre>
+<table>
+<caption>Restaurant grade distribution</caption>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="left">90.4%</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="left">7.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="left">2.0%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(borough_distribution |&gt; mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Borough&quot;, &quot;Restaurants&quot;, &quot;Percent of non-missing boroughs&quot;),
+      caption = &quot;Restaurant borough distribution&quot;)</code></pre>
+<table>
+<caption>Restaurant borough distribution</caption>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of non-missing boroughs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="right">8239</td>
+<td align="left">39.1%</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn</td>
+<td align="right">5349</td>
+<td align="left">25.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">Queens</td>
+<td align="right">4757</td>
+<td align="left">22.6%</td>
+</tr>
+<tr class="even">
+<td align="left">Bronx</td>
+<td align="right">1949</td>
+<td align="left">9.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">756</td>
+<td align="left">3.6%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(inspection_type_distribution |&gt; mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Inspection type&quot;, &quot;Restaurants&quot;, &quot;Percent of restaurants&quot;),
+      caption = &quot;Selected inspection type distribution&quot;)</code></pre>
+<table>
+<caption>Selected inspection type distribution</caption>
+<colgroup>
+<col width="52%" />
+<col width="16%" />
+<col width="31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Inspection type</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cycle Inspection / Initial Inspection</td>
+<td align="right">14198</td>
+<td align="left">67.4%</td>
+</tr>
+<tr class="even">
+<td align="left">Cycle Inspection / Re-inspection</td>
+<td align="right">6872</td>
+<td align="left">32.6%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(missing_values |&gt; mutate(missing_percent = percent(missing_percent, accuracy = 0.1)),
+      col.names = c(&quot;Variable&quot;, &quot;Missing&quot;, &quot;Denominator&quot;, &quot;Missing percent&quot;),
+      caption = &quot;Missing values in key restaurant-level variables&quot;)</code></pre>
+<table>
+<caption>Missing values in key restaurant-level variables</caption>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="right">Missing</th>
+<th align="right">Denominator</th>
+<th align="left">Missing percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">grade</td>
+<td align="right">0</td>
+<td align="right">21070</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="left">score</td>
+<td align="right">0</td>
+<td align="right">21070</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">borough</td>
+<td align="right">20</td>
+<td align="right">21070</td>
+<td align="left">0.1%</td>
+</tr>
+<tr class="even">
+<td align="left">nta</td>
+<td align="right">469</td>
+<td align="right">21070</td>
+<td align="left">2.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">latitude</td>
+<td align="right">469</td>
+<td align="right">21070</td>
+<td align="left">2.2%</td>
+</tr>
+<tr class="even">
+<td align="left">longitude</td>
+<td align="right">469</td>
+<td align="right">21070</td>
+<td align="left">2.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">cuisine</td>
+<td align="right">0</td>
+<td align="right">21070</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="left">critical_status</td>
+<td align="right">0</td>
+<td align="right">21070</td>
+<td align="left">0.0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="inspection-date-coverage" class="section level1">
+<h1>Inspection Date Coverage</h1>
+<p>Selected inspection dates are concentrated in the most recent years,
+but the date of the selected inspection still varies across restaurants.
+The reference date for the recency calculations is fixed at
+2026-12-05.</p>
+<pre class="r"><code>kable(inspection_year_distribution |&gt; mutate(percent = n / total_restaurants,
+                                             percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Selected inspection year&quot;, &quot;Restaurants&quot;, &quot;Percent of restaurants&quot;),
+      caption = &quot;Distribution of selected inspection years&quot;)</code></pre>
+<table>
+<caption>Distribution of selected inspection years</caption>
+<thead>
+<tr class="header">
+<th align="right">Selected inspection year</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">2015</td>
+<td align="right">1</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="right">2016</td>
+<td align="right">0</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="odd">
+<td align="right">2017</td>
+<td align="right">1</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="right">2018</td>
+<td align="right">20</td>
+<td align="left">0.1%</td>
+</tr>
+<tr class="odd">
+<td align="right">2019</td>
+<td align="right">83</td>
+<td align="left">0.4%</td>
+</tr>
+<tr class="even">
+<td align="right">2020</td>
+<td align="right">18</td>
+<td align="left">0.1%</td>
+</tr>
+<tr class="odd">
+<td align="right">2021</td>
+<td align="right">0</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="right">2022</td>
+<td align="right">54</td>
+<td align="left">0.3%</td>
+</tr>
+<tr class="odd">
+<td align="right">2023</td>
+<td align="right">201</td>
+<td align="left">1.0%</td>
+</tr>
+<tr class="even">
+<td align="right">2024</td>
+<td align="right">1317</td>
+<td align="left">6.3%</td>
+</tr>
+<tr class="odd">
+<td align="right">2025</td>
+<td align="right">7304</td>
+<td align="left">34.7%</td>
+</tr>
+<tr class="even">
+<td align="right">2026</td>
+<td align="right">12071</td>
+<td align="left">57.3%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(inspection_year_distribution, aes(x = inspection_year, y = n)) +
+  geom_col(fill = &quot;#2C7FB8&quot;, width = 0.7) +
+  geom_text(aes(label = comma(n)), vjust = -0.25, size = 3.2) +
+  scale_x_continuous(breaks = inspection_year_distribution$inspection_year) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = &quot;Number of Restaurants by Selected Inspection Year&quot;,
+       x = &quot;Selected inspection year&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/date-year-plot-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>kable(recent_windows |&gt; mutate(start_date = as.character(start_date),
+                               percent_of_full_sample = percent(percent_of_full_sample, accuracy = 0.1)),
+      col.names = c(&quot;Window&quot;, &quot;Start date&quot;, &quot;Restaurants&quot;, &quot;Percent of full sample&quot;),
+      caption = &quot;Selected inspection recency using 2026-12-05 as the reference date&quot;)</code></pre>
+<table>
+<caption>Selected inspection recency using 2026-12-05 as the reference
+date</caption>
+<thead>
+<tr class="header">
+<th align="left">Window</th>
+<th align="left">Start date</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of full sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Past 1 year</td>
+<td align="left">2025-12-05</td>
+<td align="right">12836</td>
+<td align="left">60.9%</td>
+</tr>
+<tr class="even">
+<td align="left">Past 2 years</td>
+<td align="left">2024-12-05</td>
+<td align="right">19654</td>
+<td align="left">93.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">Past 3 years</td>
+<td align="left">2023-12-05</td>
+<td align="right">20716</td>
+<td align="left">98.3%</td>
+</tr>
+</tbody>
+</table>
+<p>The recent three-year subset contains 20,716 restaurants (98.3% of
+the full sample). Its grade, score, and critical-status summaries are
+compared with the full sample below.</p>
+<pre class="r"><code>kable(sample_comparison |&gt;
+        mutate(across(c(mean_score, median_score), ~ number(.x, accuracy = 0.01)),
+               critical_percent_known_status = percent(critical_percent_known_status, accuracy = 0.1)),
+      col.names = c(&quot;Sample&quot;, &quot;Restaurants&quot;, &quot;Mean score&quot;, &quot;Median score&quot;,
+                    &quot;Known critical&quot;, &quot;Known-status denominator&quot;, &quot;Critical percent&quot;),
+      caption = &quot;Full sample versus recent three-year subset&quot;)</code></pre>
+<table>
+<caption>Full sample versus recent three-year subset</caption>
+<colgroup>
+<col width="18%" />
+<col width="10%" />
+<col width="9%" />
+<col width="11%" />
+<col width="13%" />
+<col width="21%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Sample</th>
+<th align="right">Restaurants</th>
+<th align="left">Mean score</th>
+<th align="left">Median score</th>
+<th align="right">Known critical</th>
+<th align="right">Known-status denominator</th>
+<th align="left">Critical percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Full sample</td>
+<td align="right">21070</td>
+<td align="left">11.14</td>
+<td align="left">11.00</td>
+<td align="right">17760</td>
+<td align="right">21070</td>
+<td align="left">84.3%</td>
+</tr>
+<tr class="even">
+<td align="left">Recent 3-year subset</td>
+<td align="right">20716</td>
+<td align="left">11.15</td>
+<td align="left">11.00</td>
+<td align="right">17484</td>
+<td align="right">20716</td>
+<td align="left">84.4%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(grade_comparison |&gt; mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Sample&quot;, &quot;Grade&quot;, &quot;Restaurants&quot;, &quot;Percent&quot;),
+      caption = &quot;Grade distribution in the full and recent three-year samples&quot;)</code></pre>
+<table>
+<caption>Grade distribution in the full and recent three-year
+samples</caption>
+<thead>
+<tr class="header">
+<th align="left">Sample</th>
+<th align="left">Grade</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Full sample</td>
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="left">90.4%</td>
+</tr>
+<tr class="even">
+<td align="left">Full sample</td>
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="left">7.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">Full sample</td>
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="left">2.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Recent 3-year subset</td>
+<td align="left">A</td>
+<td align="right">18748</td>
+<td align="left">90.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">Recent 3-year subset</td>
+<td align="left">B</td>
+<td align="right">1566</td>
+<td align="left">7.6%</td>
+</tr>
+<tr class="even">
+<td align="left">Recent 3-year subset</td>
+<td align="left">C</td>
+<td align="right">402</td>
+<td align="left">1.9%</td>
+</tr>
+</tbody>
+</table>
+<p>The recent subset is very similar in grade composition and
+critical-violation prevalence to the full sample, although it excludes
+the small group of restaurants whose selected inspections occurred
+before 2024.</p>
+<p>If the local inspection-level file is available, the following check
+compares all newer inspections with newer inspections that would have
+met the existing eligibility rules.</p>
+<pre class="r"><code>if (inspection_clean_available) {
+  kable(outdated_summary, col.names = c(&quot;Measure&quot;, &quot;Count&quot;),
+        caption = &quot;Newer inspections relative to the selected inspection&quot;)
+} else {
+  cat(&quot;The local inspection-level file was not available for this check.&quot;)
+}</code></pre>
+<pre><code>## The local inspection-level file was not available for this check.</code></pre>
+<p>In the available local history, the available file was not
+restaurants had a newer inspection of any type, but the available file
+was not had a newer inspection that also met the existing Cycle
+Initial/Re-inspection and A/B/C eligibility rules. This means that old
+selected dates may reflect the eligibility definition, missing grades,
+or other inspection types rather than an absence of later inspection
+activity. A consumer-facing product should display inspection dates
+clearly and avoid implying that every selected record is a current
+assessment.</p>
+</div>
+<div id="grade-distribution" class="section level1">
+<h1>Grade Distribution</h1>
+<p>This plot shows the composition of the restaurant-level dataset by
+official letter grade. Grade is treated as a categorical variable with
+the fixed order A, B, C.</p>
+<pre class="r"><code>ggplot(grade_distribution, aes(x = grade, y = n, fill = grade)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = comma(n)), vjust = -0.3, size = 3.8) +
+  scale_fill_manual(values = grade_colors, drop = FALSE) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.08))) +
+  labs(title = &quot;Distribution of Restaurant Letter Grades&quot;,
+       x = &quot;Letter grade&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/grade-plot-1.png" alt="" width="100%" /></p>
+<p>Grade A is the dominant category, while Grades B and C represent
+smaller subgroups. These proportions describe the selected latest
+eligible inspections and should not be interpreted as the grade
+distribution of all NYC restaurants.</p>
+</div>
+<div id="inspection-score-distribution" class="section level1">
+<h1>Inspection Score Distribution</h1>
+<p>Inspection scores are summarized with the same restaurant-level
+denominator as the grade distribution. The histogram retains the full
+observed score range, including extreme values.</p>
+<pre class="r"><code>ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 5, boundary = 0, closed = &quot;left&quot;,
+                 fill = &quot;#2C7FB8&quot;, color = &quot;white&quot;) +
+  scale_x_continuous(breaks = seq(0, 160, by = 20), limits = c(0, 160)) +
+  scale_y_continuous(labels = comma) +
+  labs(title = &quot;Distribution of Inspection Scores&quot;,
+       x = &quot;Inspection score&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/score-plot-1.png" alt="" width="100%" /></p>
+<p>The score distribution is concentrated at lower values, with a
+smaller number of high-score observations. The six Grade-Score interval
+exceptions identified during validation were retained because official
+scores may be updated after administrative adjudication.</p>
+<p>The zoomed view below makes the concentration between 0 and 40 easier
+to read without removing the extreme scores from the full histogram.</p>
+<pre class="r"><code>ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 2, boundary = 0, closed = &quot;left&quot;,
+                 fill = &quot;#2C7FB8&quot;, color = &quot;white&quot;) +
+  scale_x_continuous(limits = c(0, 40), breaks = seq(0, 40, by = 5)) +
+  scale_y_continuous(labels = comma) +
+  labs(title = &quot;Inspection Scores from 0 to 40&quot;,
+       x = &quot;Inspection score&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/score-zoom-plot-1.png" alt="" width="100%" /></p>
+</div>
+<div id="geographic-distribution" class="section level1">
+<h1>Geographic Distribution</h1>
+<p>This plot compares restaurants across the five valid NYC borough
+categories. Restaurants with missing or invalid borough values are
+excluded from this plot only; they remain in the dataset. Borough
+analysis requires valid borough information, so its denominator is the
+21,050 restaurants with a valid borough.</p>
+<pre class="r"><code>ggplot(borough_distribution, aes(x = fct_reorder(boro, n), y = n)) +
+  geom_col(fill = &quot;#2C7FB8&quot;, width = 0.7) +
+  geom_text(aes(label = comma(n)), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = &quot;Number of Restaurants by Borough&quot;,
+       x = &quot;Borough&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/borough-plot-1.png" alt="" width="100%" /></p>
+<p>Manhattan has the largest number of restaurants in the selected
+dataset, followed by Brooklyn and Queens. Staten Island has the smallest
+count. A total of 20 restaurants have missing or invalid borough
+information.</p>
+<p>Geographic eligibility depends on the analysis: neighborhood analyses
+require a valid NTA, while restaurant point maps require valid
+coordinates. These are not the same requirement, and missing geographic
+information does not remove a restaurant from non-geographic
+analyses.</p>
+<pre class="r"><code>kable(geographic_summary,
+      col.names = c(&quot;Analysis&quot;, &quot;Eligible restaurants&quot;, &quot;Denominator&quot;, &quot;Rule&quot;),
+      caption = &quot;Geographic eligibility by analysis type&quot;)</code></pre>
+<table>
+<caption>Geographic eligibility by analysis type</caption>
+<colgroup>
+<col width="27%" />
+<col width="23%" />
+<col width="13%" />
+<col width="35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Analysis</th>
+<th align="right">Eligible restaurants</th>
+<th align="right">Denominator</th>
+<th align="left">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Borough analysis</td>
+<td align="right">21050</td>
+<td align="right">21070</td>
+<td align="left">Valid borough</td>
+</tr>
+<tr class="even">
+<td align="left">Neighborhood analysis</td>
+<td align="right">20601</td>
+<td align="right">21070</td>
+<td align="left">Valid NTA</td>
+</tr>
+<tr class="odd">
+<td align="left">Restaurant point map</td>
+<td align="right">20601</td>
+<td align="right">21070</td>
+<td align="left">Valid coordinates</td>
+</tr>
+<tr class="even">
+<td align="left">Both NTA and coordinates</td>
+<td align="right">20601</td>
+<td align="right">21070</td>
+<td align="left">Valid NTA and valid coordinates</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="critical-violation-overview" class="section level1">
+<h1>Critical Violation Overview</h1>
+<p>Critical status is based on the selected inspection’s violation
+information. An unknown status is kept separate from both the presence
+and absence of a critical violation.</p>
+<pre class="r"><code>critical_status_plot &lt;- critical_status |&gt;
+  count(critical_status, .drop = FALSE) |&gt;
+  mutate(percent = n / total_restaurants)
+
+ggplot(critical_status_plot, aes(x = critical_status, y = n, fill = critical_status)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = paste0(comma(n), &quot; (&quot;, percent(percent, accuracy = 0.1), &quot;)&quot;)),
+            vjust = -0.3, size = 3.5) +
+  scale_fill_manual(values = c(&quot;At least one critical violation&quot; = &quot;#D95F02&quot;,
+                               &quot;No known critical violation&quot; = &quot;#1B9E77&quot;,
+                               &quot;Unknown&quot; = &quot;#999999&quot;), drop = FALSE) +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.12))) +
+  labs(title = &quot;Overall Critical Violation Status&quot;, x = NULL,
+       y = &quot;Number of restaurants&quot;) +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))</code></pre>
+<p><img src="eda_files/figure-html/critical-status-plot-1.png" alt="" width="100%" /></p>
+<p>84.3% of restaurants with a known Critical status have at least one
+known critical violation in their selected inspection. No restaurant in
+the final latest-eligible dataset has an unknown critical status, but
+unknown statuses remain possible in the broader inspection-level cleaned
+data. A non-missing <code>has_critical</code> value does not by itself
+imply that every violation-level Critical Flag is complete;
+<code>n_critical_complete</code> records whether the full Critical Flag
+information is available.</p>
+<pre class="r"><code>kable(critical_count_distribution |&gt; mutate(percent = percent(percent, accuracy = 0.1)),
+      col.names = c(&quot;Known critical violation count&quot;, &quot;Restaurants&quot;, &quot;Percent of restaurants&quot;),
+      caption = &quot;Distribution of known critical violation counts per restaurant&quot;)</code></pre>
+<table>
+<caption>Distribution of known critical violation counts per
+restaurant</caption>
+<thead>
+<tr class="header">
+<th align="right">Known critical violation count</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent of restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">3310</td>
+<td align="left">15.7%</td>
+</tr>
+<tr class="even">
+<td align="right">1</td>
+<td align="right">12345</td>
+<td align="left">58.6%</td>
+</tr>
+<tr class="odd">
+<td align="right">2</td>
+<td align="right">4182</td>
+<td align="left">19.8%</td>
+</tr>
+<tr class="even">
+<td align="right">3</td>
+<td align="right">808</td>
+<td align="left">3.8%</td>
+</tr>
+<tr class="odd">
+<td align="right">4</td>
+<td align="right">251</td>
+<td align="left">1.2%</td>
+</tr>
+<tr class="even">
+<td align="right">5</td>
+<td align="right">90</td>
+<td align="left">0.4%</td>
+</tr>
+<tr class="odd">
+<td align="right">6</td>
+<td align="right">55</td>
+<td align="left">0.3%</td>
+</tr>
+<tr class="even">
+<td align="right">7</td>
+<td align="right">19</td>
+<td align="left">0.1%</td>
+</tr>
+<tr class="odd">
+<td align="right">8</td>
+<td align="right">6</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="even">
+<td align="right">9</td>
+<td align="right">3</td>
+<td align="left">0.0%</td>
+</tr>
+<tr class="odd">
+<td align="right">10</td>
+<td align="right">1</td>
+<td align="left">0.0%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(critical_count_plot, aes(x = critical_count_group, y = n_restaurants)) +
+  geom_col(fill = &quot;#D95F02&quot;, width = 0.7) +
+  geom_text(aes(label = comma(n_restaurants)), vjust = -0.25, size = 3.5) +
+  scale_y_continuous(labels = comma) +
+  labs(title = &quot;Distribution of Critical Violation Counts per Restaurant&quot;,
+       x = &quot;Known critical violation codes&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/critical-count-plot-1.png" alt="" width="100%" /></p>
+<p>Most restaurants have one or two known critical violation codes; the
+plot groups five or more into one display category, while the table
+retains the complete count distribution. These are descriptive
+inspection patterns and are not estimates of food-poisoning
+probability.</p>
+</div>
+<div id="cuisine-distribution" class="section level1">
+<h1>Cuisine Distribution</h1>
+<p>The following plot shows the ten most common non-missing cuisine
+categories in the restaurant-level dataset. Percentages are calculated
+using all restaurants with a non-missing cuisine value.</p>
+<pre class="r"><code>ggplot(top_cuisine, aes(x = cuisine_description, y = n)) +
+  geom_col(fill = &quot;#756BB1&quot;, width = 0.7) +
+  geom_text(aes(label = comma(n)), hjust = -0.15, size = 3.2) +
+  coord_flip() +
+  scale_y_continuous(labels = comma, expand = expansion(mult = c(0, 0.1))) +
+  labs(title = &quot;Top 10 Cuisine Types&quot;, x = &quot;Cuisine type&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="eda_files/figure-html/cuisine-plot-1.png" alt="" width="100%" /></p>
+<p>The cuisine distribution is concentrated in a few common categories,
+with the remaining restaurants spread across many less common cuisine
+types. Cuisine is descriptive here and is not used to make causal
+comparisons.</p>
+</div>
+<div id="key-findings" class="section level1">
+<h1>Key Findings</h1>
+<ul>
+<li>The analysis dataset contains one latest eligible graded inspection
+for each of 21,070 unique CAMIS values.</li>
+<li>Grade A accounts for 90.4% of the sample, while B and C account for
+7.6% and 2.0%, respectively. This imbalance motivates RQ2’s within-grade
+comparisons rather than treating the three grades as equally
+common.</li>
+<li>The mean score is 11.14 and the median is 11.00; the maximum of 154
+reflects a small upper tail.</li>
+<li>Manhattan contributes 8,239 restaurants among records with a valid
+borough, while Staten Island contributes 756.</li>
+<li>17,760 restaurants have at least one known critical violation, or
+84.3% of restaurants with known Critical status.</li>
+<li>Borough, NTA, and point-map analyses use different eligibility
+rules: 21,050 valid boroughs, 20,601 valid NTAs, and 20,601 valid
+coordinate pairs.</li>
+</ul>
+</div>
+<div id="data-limitations" class="section level1">
+<h1>Data Limitations</h1>
+<ul>
+<li>The unit of analysis is the latest eligible graded inspection per
+CAMIS, not every NYC restaurant or every historical inspection.</li>
+<li>The source data are inspection- and violation-level records. Counts
+are based on distinct violation codes within the selected inspection and
+do not add or average repeated inspection scores.</li>
+<li>Missing NTA, coordinates, borough, and other variables are retained
+and are reported explicitly.</li>
+<li>Borough comparisons exclude the 20 records with invalid or missing
+boroughs.</li>
+<li>Six Grade-Score interval discrepancies were retained. They may
+reflect administrative adjudication, but this analysis does not confirm
+the cause.</li>
+<li>Selected inspections have different dates. Although the local
+history check found no newer eligible A/B/C Cycle inspection for the
+selected restaurants, 3,981 restaurants had a newer inspection of some
+other type or grade status. A consumer-facing product should show the
+inspection date clearly and avoid implying that every selected record is
+current.</li>
+<li>No causal inference, food-poisoning risk estimate, spatial boundary
+join, or formal research-question analysis is performed in this EDA
+report.</li>
+</ul>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
