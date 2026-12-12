@@ -1,0 +1,47 @@
+name: "What's Behind the Grade?"
+output_dir: docs
+rmd_files:
+  - index.Rmd
+  - data_methods.Rmd
+  - eda.Rmd
+  - geographic_analysis.Rmd
+  - within_grade_analysis.Rmd
+  - violation_analysis.Rmd
+  - interactive_tools.Rmd
+  - report.Rmd
+navbar:
+  title: "What's Behind the Grade?"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Data & Methods"
+      href: data_methods.html
+    - text: "Analysis"
+      menu:
+        - text: "Exploratory Analysis"
+          href: eda.html
+        - text: "Geographic Analysis"
+          href: geographic_analysis.html
+        - text: "Within-grade Analysis"
+          href: within_grade_analysis.html
+        - text: "Critical Violation Analysis"
+          href: violation_analysis.html
+    - text: "Interactive Tools"
+      menu:
+        - text: "Explore Map"
+          href: interactive_tools.html
+        - text: "Compare Restaurants"
+          href: interactive_tools.html
+    - text: "Final Report"
+      href: report.html
+  right:
+    - icon: fa-github
+      href: https://github.com/skeletonlz/p8105_final_project
+      aria-label: "GitHub repository"
+output:
+  html_document:
+    theme: default
+    css: styles.css
+    toc: true
+    toc_float: true
+    code_folding: hide

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="P8105 Final Project Group" />
+
+
+<title>RQ2: Within-Grade Inspection Scores and Critical Violations</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">What's Behind the Grade?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="eda.html">Exploratory Analysis</a>
+    </li>
+    <li>
+      <a href="geographic_analysis.html">Geographic Analysis</a>
+    </li>
+    <li>
+      <a href="within_grade_analysis.html">Within-grade Analysis</a>
+    </li>
+    <li>
+      <a href="violation_analysis.html">Critical Violation Analysis</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Interactive Tools
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="interactive_tools.html">Explore Map</a>
+    </li>
+    <li>
+      <a href="interactive_tools.html">Compare Restaurants</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/skeletonlz/p8105_final_project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">RQ2: Within-Grade Inspection Scores and
+Critical Violations</h1>
+<h4 class="author">P8105 Final Project Group</h4>
+
+</div>
+
+
+<div id="research-question" class="section level1">
+<h1>Research Question</h1>
+<p>How do inspection scores and critical violations differ among
+restaurants with the same letter grade?</p>
+<p>This is a descriptive analysis of 21,070 restaurants using one latest
+eligible graded inspection per CAMIS. It examines variation within
+letter grades and does not treat a score difference between grades as a
+primary finding because the grading system and score are institutionally
+related.</p>
+</div>
+<div id="methods" class="section level1">
+<h1>Methods</h1>
+<p>The analysis uses <code>restaurant_latest</code> and
+<code>violations_latest</code> without further cleaning. Critical
+violation prevalence uses restaurants with known
+<code>has_critical</code> status as the denominator. Critical violation
+counts use the known count in <code>n_critical</code>; the cleaned data
+distinguish unknown information from zero. The six Grade–Score
+discrepancies identified during validation are retained because official
+scores may be updated after administrative review; the cause of each
+discrepancy has not been confirmed.</p>
+</div>
+<div id="inspection-scores-by-grade" class="section level1">
+<h1>Inspection Scores by Grade</h1>
+<pre class="r"><code>kable(score_summary |&gt; mutate(across(c(mean, sd, median, iqr, minimum, maximum), ~ number(.x, accuracy = 0.1))),
+      col.names = c(&quot;Grade&quot;, &quot;Sample size&quot;, &quot;Mean&quot;, &quot;SD&quot;, &quot;Median&quot;, &quot;IQR&quot;, &quot;Minimum&quot;, &quot;Maximum&quot;),
+      caption = &quot;Inspection score summary by letter grade&quot;)</code></pre>
+<table>
+<caption>Inspection score summary by letter grade</caption>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Sample size</th>
+<th align="left">Mean</th>
+<th align="left">SD</th>
+<th align="left">Median</th>
+<th align="left">IQR</th>
+<th align="left">Minimum</th>
+<th align="left">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="left">9.6</td>
+<td align="left">3.3</td>
+<td align="left">11.0</td>
+<td align="left">5.0</td>
+<td align="left">0.0</td>
+<td align="left">27.0</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="left">21.8</td>
+<td align="left">3.8</td>
+<td align="left">22.0</td>
+<td align="left">6.0</td>
+<td align="left">7.0</td>
+<td align="left">27.0</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="left">41.5</td>
+<td align="left">13.3</td>
+<td align="left">38.0</td>
+<td align="left">12.0</td>
+<td align="left">24.0</td>
+<td align="left">154.0</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(restaurant_latest, aes(x = grade, y = score, fill = grade)) +
+  geom_boxplot(alpha = 0.8, show.legend = FALSE) +
+  scale_fill_manual(values = c(A = &quot;#2C7FB8&quot;, B = &quot;#7FCDBB&quot;, C = &quot;#D95F02&quot;)) +
+  labs(title = &quot;Inspection Scores by Letter Grade&quot;, x = &quot;Grade&quot;, y = &quot;Inspection score&quot;)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/score-boxplot-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>ggplot(restaurant_latest, aes(x = score)) +
+  geom_histogram(binwidth = 2, boundary = 0, fill = &quot;#2C7FB8&quot;, color = &quot;white&quot;) +
+  facet_wrap(~ grade, ncol = 1, scales = &quot;free_y&quot;) +
+  labs(title = &quot;Within-Grade Inspection Score Distributions&quot;,
+       x = &quot;Inspection score&quot;, y = &quot;Number of restaurants&quot;)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/score-facets-1.png" alt="" width="100%" /></p>
+<p>Grade A scores are concentrated at lower values than Grade B and C
+scores, as expected from the grading rules. These between-grade
+differences should not be interpreted as an independent substantive
+finding. Within every grade, the distribution still contains variation
+in scores.</p>
+</div>
+<div id="critical-violations-by-grade" class="section level1">
+<h1>Critical Violations by Grade</h1>
+<pre class="r"><code>kable(critical_summary |&gt; mutate(prevalence = percent(prevalence, accuracy = 0.1)),
+      col.names = c(&quot;Grade&quot;, &quot;Restaurants&quot;, &quot;Known status&quot;, &quot;Critical&quot;, &quot;Non-critical&quot;,
+                    &quot;Prevalence&quot;, &quot;Mean known count&quot;, &quot;Median known count&quot;),
+      caption = &quot;Critical violation status and counts by grade&quot;)</code></pre>
+<table>
+<caption>Critical violation status and counts by grade</caption>
+<colgroup>
+<col width="6%" />
+<col width="12%" />
+<col width="13%" />
+<col width="9%" />
+<col width="13%" />
+<col width="11%" />
+<col width="17%" />
+<col width="19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Restaurants</th>
+<th align="right">Known status</th>
+<th align="right">Critical</th>
+<th align="right">Non-critical</th>
+<th align="left">Prevalence</th>
+<th align="right">Mean known count</th>
+<th align="right">Median known count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="right">19053</td>
+<td align="right">15743</td>
+<td align="right">3310</td>
+<td align="left">82.6%</td>
+<td align="right">1.010077</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="right">1604</td>
+<td align="right">1604</td>
+<td align="right">0</td>
+<td align="left">100.0%</td>
+<td align="right">2.572943</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="right">413</td>
+<td align="right">413</td>
+<td align="right">0</td>
+<td align="left">100.0%</td>
+<td align="right">4.268765</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>critical_summary |&gt;
+  select(grade, critical, noncritical) |&gt;
+  pivot_longer(c(critical, noncritical), names_to = &quot;status&quot;, values_to = &quot;n&quot;) |&gt;
+  group_by(grade) |&gt; mutate(percent = n / sum(n)) |&gt; ungroup() |&gt;
+  ggplot(aes(x = grade, y = percent, fill = status)) +
+  geom_col() + geom_text(aes(label = percent(percent, accuracy = 0.1)),
+                         position = position_stack(vjust = 0.5), color = &quot;white&quot;, size = 3) +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(critical = &quot;#D95F02&quot;, noncritical = &quot;#2C7FB8&quot;),
+                    labels = c(critical = &quot;At least one critical violation&quot;, noncritical = &quot;No critical violation&quot;)) +
+  labs(title = &quot;Known Critical Violation Status by Grade&quot;, x = &quot;Grade&quot;, y = &quot;Percent&quot;, fill = NULL)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/critical-stacked-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>critical_count_distribution |&gt;
+  mutate(n_critical = factor(n_critical, levels = sort(unique(n_critical)))) |&gt;
+  ggplot(aes(x = n_critical, y = percent, fill = grade)) +
+  geom_col(position = &quot;dodge&quot;) +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(A = &quot;#2C7FB8&quot;, B = &quot;#7FCDBB&quot;, C = &quot;#D95F02&quot;)) +
+  labs(title = &quot;Distribution of Known Critical Violation Counts&quot;,
+       x = &quot;Known critical violation codes&quot;, y = &quot;Percent among known-status restaurants&quot;, fill = &quot;Grade&quot;)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/critical-count-plot-1.png" alt="" width="100%" /></p>
+</div>
+<div id="detailed-analysis-of-grade-a-restaurants"
+class="section level1">
+<h1>Detailed Analysis of Grade A Restaurants</h1>
+<p>Grade A includes 19,053 restaurants. The following summaries focus on
+within-grade variation rather than comparing the score scales across
+grades.</p>
+<pre class="r"><code>grade_a |&gt; count(n_critical, name = &quot;restaurants&quot;) |&gt;
+  mutate(category = if_else(n_critical &gt;= 3, &quot;3+&quot;, as.character(n_critical))) |&gt;
+  group_by(category) |&gt; summarise(restaurants = sum(restaurants), .groups = &quot;drop&quot;) |&gt;
+  mutate(percent = percent(restaurants / sum(restaurants), accuracy = 0.1)) |&gt;
+  kable(col.names = c(&quot;Critical violation count&quot;, &quot;Restaurants&quot;, &quot;Percent&quot;),
+        caption = &quot;Grade A restaurants by known critical violation count&quot;)</code></pre>
+<table>
+<caption>Grade A restaurants by known critical violation count</caption>
+<thead>
+<tr class="header">
+<th align="left">Critical violation count</th>
+<th align="right">Restaurants</th>
+<th align="left">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">0</td>
+<td align="right">3310</td>
+<td align="left">17.4%</td>
+</tr>
+<tr class="even">
+<td align="left">1</td>
+<td align="right">12274</td>
+<td align="left">64.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">2</td>
+<td align="right">3440</td>
+<td align="left">18.1%</td>
+</tr>
+<tr class="even">
+<td align="left">3+</td>
+<td align="right">29</td>
+<td align="left">0.2%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>grade_a |&gt; mutate(category = factor(if_else(n_critical &gt;= 3, &quot;3+&quot;, as.character(n_critical)),
+                                    levels = c(&quot;0&quot;, &quot;1&quot;, &quot;2&quot;, &quot;3+&quot;))) |&gt;
+  count(category) |&gt; mutate(percent = n / sum(n)) |&gt;
+  ggplot(aes(x = category, y = n, fill = category)) +
+  geom_col(show.legend = FALSE) + geom_text(aes(label = comma(n)), vjust = -0.2, size = 3) +
+  labs(title = &quot;Grade A Restaurants by Critical Violation Count&quot;,
+       x = &quot;Known critical violation count&quot;, y = &quot;Restaurants&quot;)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/grade-a-count-plot-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>ggplot(grade_a_score, aes(x = score, y = critical_prevalence, size = n)) +
+  geom_point(color = &quot;#D95F02&quot;, alpha = 0.8) +
+  scale_y_continuous(labels = percent, limits = c(0, 1)) +
+  scale_size_continuous(name = &quot;Sample size&quot;) +
+  labs(title = &quot;Critical Violation Prevalence at Each Grade A Score&quot;,
+       x = &quot;Inspection score&quot;, y = &quot;Critical violation prevalence&quot;)</code></pre>
+<p><img src="within_grade_analysis_files/figure-html/grade-a-score-pattern-1.png" alt="" width="100%" /></p>
+<p>The point size shows the number of restaurants at each score.
+Estimates at rare scores should be interpreted cautiously. The
+score-specific pattern is descriptive and does not imply that score
+differences cause critical violations.</p>
+</div>
+<div id="same-grade-and-same-score-comparisons" class="section level1">
+<h1>Same-Grade and Same-Score Comparisons</h1>
+<p>The examples below are matched Grade A pairs with the same score but
+different critical violation counts or violation descriptions. They
+illustrate that a letter grade and score do not uniquely describe the
+underlying violation profile. These are examples, not judgments about
+current restaurant safety.</p>
+<pre class="r"><code>kable(pair_examples |&gt; select(pair, camis, dba, grade, score, inspection_id,
+                              inspection_date, n_critical, violations),
+      col.names = c(&quot;Matched pair&quot;, &quot;CAMIS&quot;, &quot;Restaurant&quot;, &quot;Grade&quot;, &quot;Score&quot;,
+                    &quot;Inspection ID&quot;, &quot;Inspection date&quot;, &quot;Critical count&quot;,
+                    &quot;Violation descriptions&quot;),
+      caption = &quot;Verified same-grade, same-score Grade A restaurant pairs&quot;)</code></pre>
+<table>
+<caption>Verified same-grade, same-score Grade A restaurant
+pairs</caption>
+<colgroup>
+<col width="2%" />
+<col width="1%" />
+<col width="6%" />
+<col width="0%" />
+<col width="0%" />
+<col width="9%" />
+<col width="2%" />
+<col width="2%" />
+<col width="74%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Matched pair</th>
+<th align="left">CAMIS</th>
+<th align="left">Restaurant</th>
+<th align="left">Grade</th>
+<th align="right">Score</th>
+<th align="left">Inspection ID</th>
+<th align="left">Inspection date</th>
+<th align="right">Critical count</th>
+<th align="left">Violation descriptions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Grade A, score 5</td>
+<td align="left">50122743</td>
+<td align="left">ROKA MODERN MEDITERRANEAN</td>
+<td align="left">A</td>
+<td align="right">5</td>
+<td align="left">50122743__2026-02-04__Cycle Inspection / Initial
+Inspection</td>
+<td align="left">2026-02-04</td>
+<td align="right">2</td>
+<td align="left">04L [Critical]: Evidence of mice or live mice in
+establishment’s food or non-food areas.; 04M [Critical]: Live roaches in
+facility’s food or non-food area.</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 5</td>
+<td align="left">41470237</td>
+<td align="left">RUINAS DE COPAN</td>
+<td align="left">A</td>
+<td align="right">5</td>
+<td align="left">41470237__2026-11-30__Cycle Inspection /
+Re-inspection</td>
+<td align="left">2026-11-30</td>
+<td align="right">0</td>
+<td align="left">09C [Not Critical]: Design, construction, materials
+used or maintenance of food contact surface improper. Surface not easily
+cleanable, sanitized and maintained.; 10F [Not Critical]: Non-food
+contact surface or equipment made of unacceptable material, not kept
+clean, or not properly sealed, raised, spaced or movable to allow
+accessibility for cleaning on all sides, above and underneath the
+unit.</td>
+</tr>
+<tr class="odd">
+<td align="left">Grade A, score 6</td>
+<td align="left">50009079</td>
+<td align="left">TING FAI CUISINE</td>
+<td align="left">A</td>
+<td align="right">6</td>
+<td align="left">50009079__2026-10-22__Cycle Inspection / Initial
+Inspection</td>
+<td align="left">2026-10-22</td>
+<td align="right">2</td>
+<td align="left">04K [Critical]: Evidence of rats or live rats in
+establishment’s food or non-food areas.; 04M [Critical]: Live roaches in
+facility’s food or non-food area.</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 6</td>
+<td align="left">50149513</td>
+<td align="left">CHINA HOUSE</td>
+<td align="left">A</td>
+<td align="right">6</td>
+<td align="left">50149513__2026-11-24__Cycle Inspection / Initial
+Inspection</td>
+<td align="left">2026-11-24</td>
+<td align="right">0</td>
+<td align="left">10B [Not Critical]: Anti-siphonage or back-flow
+prevention device not provided where required; equipment or floor not
+properly drained; sewage disposal system in disrepair or not functioning
+properly. Condensation or liquid waste improperly disposed of.; 10F [Not
+Critical]: Non-food contact surface or equipment made of unacceptable
+material, not kept clean, or not properly sealed, raised, spaced or
+movable to allow accessibility for cleaning on all sides, above and
+underneath the unit.</td>
+</tr>
+<tr class="odd">
+<td align="left">Grade A, score 7</td>
+<td align="left">40391284</td>
+<td align="left">BAR ASSOCIATION OF THE CITY OF NY KITCHEN</td>
+<td align="left">A</td>
+<td align="right">7</td>
+<td align="left">40391284__2026-11-18__Cycle Inspection / Initial
+Inspection</td>
+<td align="left">2026-11-18</td>
+<td align="right">2</td>
+<td align="left">06C [Critical]: Food, supplies, or equipment not
+protected from potential source of contamination during storage,
+preparation, transportation, display, service or from customer’s
+refillable, reusable container. Condiments not in single-service
+containers or dispensed directly by the vendor.; 09A [Critical]:
+Swollen, leaking, rusted or otherwise damaged canned food to be returned
+to distributor not segregated from intact product and clearly labeled DO
+NOT USE</td>
+</tr>
+<tr class="even">
+<td align="left">Grade A, score 7</td>
+<td align="left">40483597</td>
+<td align="left">RICHARD ROGERS THEATRE</td>
+<td align="left">A</td>
+<td align="right">7</td>
+<td align="left">40483597__2026-12-02__Cycle Inspection / Initial
+Inspection</td>
+<td align="left">2026-12-02</td>
+<td align="right">0</td>
+<td align="left">10F [Not Critical]: Non-food contact surface or
+equipment made of unacceptable material, not kept clean, or not properly
+sealed, raised, spaced or movable to allow accessibility for cleaning on
+all sides, above and underneath the unit.; 10G [Not Critical]:
+Dishwashing and ware washing: Cleaning and sanitizing of tableware,
+including dishes, utensils, and equipment deficient.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="sensitivity-analysis" class="section level1">
+<h1>Sensitivity Analysis</h1>
+<p>The recent three-year subset includes inspections from 2023-12-05
+through 2026-12-05.</p>
+<pre class="r"><code>kable(recent_grade_summary |&gt; select(grade, n, prevalence, mean_score, median_score) |&gt;
+        mutate(prevalence = percent(prevalence, accuracy = 0.1),
+               across(c(mean_score, median_score), ~ number(.x, accuracy = 0.1))),
+      col.names = c(&quot;Grade&quot;, &quot;Recent restaurants&quot;, &quot;Critical prevalence&quot;, &quot;Mean score&quot;, &quot;Median score&quot;),
+      caption = &quot;Recent three-year Grade summary&quot;)</code></pre>
+<table>
+<caption>Recent three-year Grade summary</caption>
+<colgroup>
+<col width="8%" />
+<col width="27%" />
+<col width="28%" />
+<col width="15%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Recent restaurants</th>
+<th align="left">Critical prevalence</th>
+<th align="left">Mean score</th>
+<th align="left">Median score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">18748</td>
+<td align="left">82.8%</td>
+<td align="left">9.6</td>
+<td align="left">11.0</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1566</td>
+<td align="left">100.0%</td>
+<td align="left">21.8</td>
+<td align="left">22.0</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">402</td>
+<td align="left">100.0%</td>
+<td align="left">41.5</td>
+<td align="left">38.0</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>full_sensitivity &lt;- critical_summary |&gt; select(grade, full_n = n, full_prevalence = prevalence)
+recent_sensitivity &lt;- recent_grade_summary |&gt; select(grade, recent_n = n, recent_prevalence = prevalence)
+left_join(full_sensitivity, recent_sensitivity, by = &quot;grade&quot;) |&gt;
+  mutate(full_prevalence = percent(full_prevalence, accuracy = 0.1),
+         recent_prevalence = percent(recent_prevalence, accuracy = 0.1),
+         difference_pp = number(100 * (as.numeric(parse_number(recent_prevalence)) - as.numeric(parse_number(full_prevalence))), accuracy = 0.1)) |&gt;
+  kable(col.names = c(&quot;Grade&quot;, &quot;Full n&quot;, &quot;Full prevalence&quot;, &quot;Recent n&quot;, &quot;Recent prevalence&quot;, &quot;Difference (pp)&quot;),
+        caption = &quot;Full versus recent three-year critical prevalence&quot;)</code></pre>
+<table>
+<caption>Full versus recent three-year critical prevalence</caption>
+<colgroup>
+<col width="8%" />
+<col width="9%" />
+<col width="22%" />
+<col width="12%" />
+<col width="25%" />
+<col width="22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Grade</th>
+<th align="right">Full n</th>
+<th align="left">Full prevalence</th>
+<th align="right">Recent n</th>
+<th align="left">Recent prevalence</th>
+<th align="left">Difference (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">19053</td>
+<td align="left">82.6%</td>
+<td align="right">18748</td>
+<td align="left">82.8%</td>
+<td align="left">20.0</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">1604</td>
+<td align="left">100.0%</td>
+<td align="right">1566</td>
+<td align="left">100.0%</td>
+<td align="left">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">413</td>
+<td align="left">100.0%</td>
+<td align="right">402</td>
+<td align="left">100.0%</td>
+<td align="left">0.0</td>
+</tr>
+</tbody>
+</table>
+<p>The recent subset is used only as a sensitivity analysis.
+Grade-specific prevalence and Grade A score patterns should be compared
+with attention to sample size and differing inspection dates.</p>
+</div>
+<div id="key-findings" class="section level1">
+<h1>Key Findings</h1>
+<p>Within-grade score distributions remain heterogeneous, particularly
+for Grade A, despite the institutional connection between score and
+letter grade. Grade A restaurants also show variation in both the number
+and type of critical violations among restaurants with the same score.
+These examples motivate examining inspection details beyond the letter
+grade alone.</p>
+</div>
+<div id="limitations" class="section level1">
+<h1>Limitations</h1>
+<p>The analysis is descriptive and observational. It does not estimate
+causal effects, food-poisoning risk, or current restaurant conditions.
+Scores may be updated after administrative adjudication, and the six
+retained Grade–Score exceptions were not removed. Critical violation
+information is based on the selected inspection and may differ across
+inspection dates. Small score groups can produce unstable percentages,
+and cuisine, neighborhood, inspection type, and other potential
+confounders were not adjusted for.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="P8105 Final Project Group" />
+
+
+<title>RQ1: Geographic Patterns in Critical Violations</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">What's Behind the Grade?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="eda.html">Exploratory Analysis</a>
+    </li>
+    <li>
+      <a href="geographic_analysis.html">Geographic Analysis</a>
+    </li>
+    <li>
+      <a href="within_grade_analysis.html">Within-grade Analysis</a>
+    </li>
+    <li>
+      <a href="violation_analysis.html">Critical Violation Analysis</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Interactive Tools
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="interactive_tools.html">Explore Map</a>
+    </li>
+    <li>
+      <a href="interactive_tools.html">Compare Restaurants</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/skeletonlz/p8105_final_project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">RQ1: Geographic Patterns in Critical
+Violations</h1>
+<h4 class="author">P8105 Final Project Group</h4>
+
+</div>
+
+
+<div id="research-question" class="section level1">
+<h1>Research Question</h1>
+<p>How does the proportion of restaurants with at least one critical
+violation differ across neighborhoods and boroughs?</p>
+<p>This is a descriptive, observational analysis of 21,070 restaurants.
+The primary analysis uses the latest eligible graded inspection per
+CAMIS. Critical violation prevalence is not a causal effect and is not a
+food-poisoning risk estimate.</p>
+</div>
+<div id="methods" class="section level1">
+<h1>Methods</h1>
+<p>Borough analysis includes restaurants with valid Borough and known
+critical status. Missing NTA or coordinates do not exclude a restaurant
+from this analysis. Neighborhood analysis uses valid four-character 2010
+NTA codes such as <code>MN17</code> and <code>BK09</code>, and applies a
+minimum of 30 restaurants with known critical status.</p>
+<p>The official boundary source is the NYC Department of City Planning’s
+2010 NTA FeatureServer, layer 13, downloaded on 2026-12-05. It contains
+195 polygons and the <code>ntacode</code> and <code>ntaname</code>
+fields used here. The 2010 boundaries were used because the restaurant
+data use four-character 2010 NTA codes; 2020 NTA codes were not mixed
+into the analysis.</p>
+</div>
+<div id="borough-level-analysis" class="section level1">
+<h1>Borough-level Analysis</h1>
+<p>The table reports counts, prevalence, and 95% Wilson confidence
+intervals. The overall reference prevalence is calculated among all
+restaurants with known critical status (21070 restaurants).</p>
+<pre class="r"><code>kable(
+  borough_summary |&gt;
+    mutate(across(c(prevalence, lower, upper), ~ percent(.x, accuracy = 0.1))),
+  col.names = c(&quot;Borough&quot;, &quot;Total restaurants&quot;, &quot;Critical&quot;, &quot;Non-critical&quot;,
+                &quot;Prevalence&quot;, &quot;95% lower&quot;, &quot;95% upper&quot;),
+  caption = &quot;Borough-level critical violation prevalence&quot;
+)</code></pre>
+<table>
+<caption>Borough-level critical violation prevalence</caption>
+<colgroup>
+<col width="16%" />
+<col width="21%" />
+<col width="10%" />
+<col width="15%" />
+<col width="12%" />
+<col width="11%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">Total restaurants</th>
+<th align="right">Critical</th>
+<th align="right">Non-critical</th>
+<th align="left">Prevalence</th>
+<th align="left">95% lower</th>
+<th align="left">95% upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">756</td>
+<td align="right">657</td>
+<td align="right">99</td>
+<td align="left">86.9%</td>
+<td align="left">84.3%</td>
+<td align="left">89.1%</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">4757</td>
+<td align="right">4133</td>
+<td align="right">624</td>
+<td align="left">86.9%</td>
+<td align="left">85.9%</td>
+<td align="left">87.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">1949</td>
+<td align="right">1647</td>
+<td align="right">302</td>
+<td align="left">84.5%</td>
+<td align="left">82.8%</td>
+<td align="left">86.0%</td>
+</tr>
+<tr class="even">
+<td align="left">Manhattan</td>
+<td align="right">8239</td>
+<td align="right">6885</td>
+<td align="right">1354</td>
+<td align="left">83.6%</td>
+<td align="left">82.8%</td>
+<td align="left">84.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">Brooklyn</td>
+<td align="right">5349</td>
+<td align="right">4422</td>
+<td align="right">927</td>
+<td align="left">82.7%</td>
+<td align="left">81.6%</td>
+<td align="left">83.7%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(borough_summary, aes(x = fct_reorder(boro, prevalence), y = prevalence)) +
+  geom_hline(yintercept = overall_prevalence, linetype = &quot;dashed&quot;, color = &quot;#636363&quot;) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.15, color = &quot;#2C7FB8&quot;) +
+  geom_point(size = 3, color = &quot;#2C7FB8&quot;) +
+  geom_text(aes(label = paste0(percent(prevalence, accuracy = 0.1),
+                               &quot; (n=&quot;, comma(total_restaurants), &quot;)&quot;)),
+            hjust = -0.05, size = 3.3) +
+  coord_flip() +
+  scale_y_continuous(labels = percent, limits = c(0.75, 0.92),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = &quot;Critical Violation Prevalence by Borough&quot;,
+       subtitle = paste0(&quot;Dashed line: overall known-status prevalence = &quot;,
+                         percent(overall_prevalence, accuracy = 0.1)),
+       x = &quot;Borough&quot;, y = &quot;Restaurants with at least one critical violation&quot;)</code></pre>
+<p><img src="geographic_analysis_files/figure-html/borough-plot-1.png" alt="" width="100%" /></p>
+<p>Queens and Staten Island have the highest observed prevalence at
+approximately 86.9%, while Brooklyn has the lowest at 82.7%. The largest
+borough difference is approximately 4.2% percentage points.</p>
+<p>The exploratory chi-square test gives 41.99 with 4 degrees of freedom
+and &lt;0.001. Cramer’s V is 0.045, indicating a small association
+despite the small p-value. The practical differences are therefore
+modest relative to the large sample size.</p>
+</div>
+<div id="neighborhood-level-analysis" class="section level1">
+<h1>Neighborhood-level Analysis</h1>
+<p>The 193 distinct non-missing restaurant NTA codes all matched the
+2010 official boundary lookup; no valid NTA code was unmatched. The
+remaining 469 restaurants were excluded from neighborhood grouping
+because their NTA was missing.</p>
+<pre class="r"><code>kable(nta_match_summary, col.names = c(&quot;Measure&quot;, &quot;Count&quot;),
+      caption = &quot;NTA code and boundary matching results&quot;)</code></pre>
+<table>
+<caption>NTA code and boundary matching results</caption>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Valid restaurant NTA codes</td>
+<td align="right">193</td>
+</tr>
+<tr class="even">
+<td align="left">Matched NTA codes</td>
+<td align="right">193</td>
+</tr>
+<tr class="odd">
+<td align="left">Unmatched NTA codes</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Restaurants with valid NTA</td>
+<td align="right">20601</td>
+</tr>
+<tr class="odd">
+<td align="left">Restaurants excluded for missing NTA</td>
+<td align="right">469</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(neighborhood_thresholds,
+      col.names = c(&quot;Minimum restaurants&quot;, &quot;Neighborhoods&quot;, &quot;Restaurants&quot;),
+      caption = &quot;Sensitivity to the minimum neighborhood sample size&quot;)</code></pre>
+<table>
+<caption>Sensitivity to the minimum neighborhood sample size</caption>
+<thead>
+<tr class="header">
+<th align="right">Minimum restaurants</th>
+<th align="right">Neighborhoods</th>
+<th align="right">Restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">20</td>
+<td align="right">175</td>
+<td align="right">20359</td>
+</tr>
+<tr class="even">
+<td align="right">30</td>
+<td align="right">161</td>
+<td align="right">20009</td>
+</tr>
+<tr class="odd">
+<td align="right">50</td>
+<td align="right">110</td>
+<td align="right">17997</td>
+</tr>
+</tbody>
+</table>
+<p>The primary neighborhood table uses the minimum sample size of
+30.</p>
+<pre class="r"><code>kable(
+  neighborhood_30 |&gt;
+    mutate(prevalence = percent(prevalence, accuracy = 0.1)) |&gt;
+    select(nta, nta_name, nta_borough, total_restaurants, critical_restaurants, prevalence),
+  col.names = c(&quot;NTA&quot;, &quot;Neighborhood&quot;, &quot;Borough&quot;, &quot;Restaurants&quot;, &quot;Critical&quot;, &quot;Prevalence&quot;),
+  caption = &quot;Neighborhood-level critical violation prevalence for n &gt;= 30&quot;
+)</code></pre>
+<table>
+<caption>Neighborhood-level critical violation prevalence for n &gt;=
+30</caption>
+<colgroup>
+<col width="4%" />
+<col width="52%" />
+<col width="12%" />
+<col width="11%" />
+<col width="8%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">NTA</th>
+<th align="left">Neighborhood</th>
+<th align="left">Borough</th>
+<th align="right">Restaurants</th>
+<th align="right">Critical</th>
+<th align="left">Prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BX40</td>
+<td align="left">Fordham South</td>
+<td align="left">Bronx</td>
+<td align="right">45</td>
+<td align="right">44</td>
+<td align="left">97.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BX22</td>
+<td align="left">North Riverdale-Fieldston-Riverdale</td>
+<td align="left">Bronx</td>
+<td align="right">38</td>
+<td align="right">37</td>
+<td align="left">97.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN23</td>
+<td align="left">College Point</td>
+<td align="left">Queens</td>
+<td align="right">37</td>
+<td align="right">36</td>
+<td align="left">97.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN52</td>
+<td align="left">East Flushing</td>
+<td align="left">Queens</td>
+<td align="right">32</td>
+<td align="right">31</td>
+<td align="left">96.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN54</td>
+<td align="left">Richmond Hill</td>
+<td align="left">Queens</td>
+<td align="right">98</td>
+<td align="right">93</td>
+<td align="left">94.9%</td>
+</tr>
+<tr class="even">
+<td align="left">SI28</td>
+<td align="left">Port Richmond</td>
+<td align="left">Staten Island</td>
+<td align="right">35</td>
+<td align="right">33</td>
+<td align="left">94.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN51</td>
+<td align="left">Murray Hill</td>
+<td align="left">Queens</td>
+<td align="right">137</td>
+<td align="right">129</td>
+<td align="left">94.2%</td>
+</tr>
+<tr class="even">
+<td align="left">BX28</td>
+<td align="left">Van Cortlandt Village</td>
+<td align="left">Bronx</td>
+<td align="right">34</td>
+<td align="right">32</td>
+<td align="left">94.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN18</td>
+<td align="left">Rego Park</td>
+<td align="left">Queens</td>
+<td align="right">50</td>
+<td align="right">47</td>
+<td align="left">94.0%</td>
+</tr>
+<tr class="even">
+<td align="left">BX33</td>
+<td align="left">Longwood</td>
+<td align="left">Bronx</td>
+<td align="right">33</td>
+<td align="right">31</td>
+<td align="left">93.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN48</td>
+<td align="left">Auburndale</td>
+<td align="left">Queens</td>
+<td align="right">33</td>
+<td align="right">31</td>
+<td align="left">93.9%</td>
+</tr>
+<tr class="even">
+<td align="left">QN71</td>
+<td align="left">Old Astoria</td>
+<td align="left">Queens</td>
+<td align="right">65</td>
+<td align="right">61</td>
+<td align="left">93.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX05</td>
+<td align="left">Bedford Park-Fordham North</td>
+<td align="left">Bronx</td>
+<td align="right">76</td>
+<td align="right">71</td>
+<td align="left">93.4%</td>
+</tr>
+<tr class="even">
+<td align="left">SI12</td>
+<td align="left">Mariner’s Harbor-Arlington-Port Ivory-Graniteville</td>
+<td align="left">Staten Island</td>
+<td align="right">30</td>
+<td align="right">28</td>
+<td align="left">93.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK27</td>
+<td align="left">Bath Beach</td>
+<td align="left">Brooklyn</td>
+<td align="right">41</td>
+<td align="right">38</td>
+<td align="left">92.7%</td>
+</tr>
+<tr class="even">
+<td align="left">QN21</td>
+<td align="left">Middle Village</td>
+<td align="left">Queens</td>
+<td align="right">40</td>
+<td align="right">37</td>
+<td align="left">92.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX36</td>
+<td align="left">University Heights-Morris Heights</td>
+<td align="left">Bronx</td>
+<td align="right">39</td>
+<td align="right">36</td>
+<td align="left">92.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN50</td>
+<td align="left">Elmhurst-Maspeth</td>
+<td align="left">Queens</td>
+<td align="right">52</td>
+<td align="right">48</td>
+<td align="left">92.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN72</td>
+<td align="left">Steinway</td>
+<td align="left">Queens</td>
+<td align="right">126</td>
+<td align="right">116</td>
+<td align="left">92.1%</td>
+</tr>
+<tr class="even">
+<td align="left">SI36</td>
+<td align="left">Old Town-Dongan Hills-South Beach</td>
+<td align="left">Staten Island</td>
+<td align="right">37</td>
+<td align="right">34</td>
+<td align="left">91.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN04</td>
+<td align="left">Hamilton Heights</td>
+<td align="left">Manhattan</td>
+<td align="right">73</td>
+<td align="right">67</td>
+<td align="left">91.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BX43</td>
+<td align="left">Norwood</td>
+<td align="left">Bronx</td>
+<td align="right">60</td>
+<td align="right">55</td>
+<td align="left">91.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN11</td>
+<td align="left">Central Harlem South</td>
+<td align="left">Manhattan</td>
+<td align="right">77</td>
+<td align="right">70</td>
+<td align="left">90.9%</td>
+</tr>
+<tr class="even">
+<td align="left">QN68</td>
+<td align="left">Queensbridge-Ravenswood-Long Island City</td>
+<td align="left">Queens</td>
+<td align="right">77</td>
+<td align="right">70</td>
+<td align="left">90.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX13</td>
+<td align="left">Co-op City</td>
+<td align="left">Bronx</td>
+<td align="right">65</td>
+<td align="right">59</td>
+<td align="left">90.8%</td>
+</tr>
+<tr class="even">
+<td align="left">QN28</td>
+<td align="left">Jackson Heights</td>
+<td align="left">Queens</td>
+<td align="right">258</td>
+<td align="right">234</td>
+<td align="left">90.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN42</td>
+<td align="left">Oakland Gardens</td>
+<td align="left">Queens</td>
+<td align="right">32</td>
+<td align="right">29</td>
+<td align="left">90.6%</td>
+</tr>
+<tr class="even">
+<td align="left">SI54</td>
+<td align="left">Great Kills</td>
+<td align="left">Staten Island</td>
+<td align="right">74</td>
+<td align="right">67</td>
+<td align="left">90.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN76</td>
+<td align="left">Baisley Park</td>
+<td align="left">Queens</td>
+<td align="right">42</td>
+<td align="right">38</td>
+<td align="left">90.5%</td>
+</tr>
+<tr class="even">
+<td align="left">QN22</td>
+<td align="left">Flushing</td>
+<td align="left">Queens</td>
+<td align="right">334</td>
+<td align="right">302</td>
+<td align="left">90.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN70</td>
+<td align="left">Astoria</td>
+<td align="left">Queens</td>
+<td align="right">323</td>
+<td align="right">291</td>
+<td align="left">90.1%</td>
+</tr>
+<tr class="even">
+<td align="left">QN29</td>
+<td align="left">Elmhurst</td>
+<td align="left">Queens</td>
+<td align="right">210</td>
+<td align="right">189</td>
+<td align="left">90.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN38</td>
+<td align="left">Pomonok-Flushing Heights-Hillcrest</td>
+<td align="left">Queens</td>
+<td align="right">40</td>
+<td align="right">36</td>
+<td align="left">90.0%</td>
+</tr>
+<tr class="even">
+<td align="left">QN63</td>
+<td align="left">Woodside</td>
+<td align="left">Queens</td>
+<td align="right">110</td>
+<td align="right">99</td>
+<td align="left">90.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN26</td>
+<td align="left">North Corona</td>
+<td align="left">Queens</td>
+<td align="right">128</td>
+<td align="right">115</td>
+<td align="left">89.8%</td>
+</tr>
+<tr class="even">
+<td align="left">MN22</td>
+<td align="left">East Village</td>
+<td align="left">Manhattan</td>
+<td align="right">449</td>
+<td align="right">403</td>
+<td align="left">89.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK88</td>
+<td align="left">Borough Park</td>
+<td align="left">Brooklyn</td>
+<td align="right">76</td>
+<td align="right">68</td>
+<td align="left">89.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BX17</td>
+<td align="left">East Tremont</td>
+<td align="left">Bronx</td>
+<td align="right">38</td>
+<td align="right">34</td>
+<td align="left">89.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN06</td>
+<td align="left">Jamaica Estates-Holliswood</td>
+<td align="left">Queens</td>
+<td align="right">38</td>
+<td align="right">34</td>
+<td align="left">89.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BX07</td>
+<td align="left">Bronxdale</td>
+<td align="left">Bronx</td>
+<td align="right">47</td>
+<td align="right">42</td>
+<td align="left">89.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX52</td>
+<td align="left">Schuylerville-Throgs Neck-Edgewater Park</td>
+<td align="left">Bronx</td>
+<td align="right">75</td>
+<td align="right">67</td>
+<td align="left">89.3%</td>
+</tr>
+<tr class="even">
+<td align="left">BK44</td>
+<td align="left">Madison</td>
+<td align="left">Brooklyn</td>
+<td align="right">56</td>
+<td align="right">50</td>
+<td align="left">89.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK29</td>
+<td align="left">Bensonhurst East</td>
+<td align="left">Brooklyn</td>
+<td align="right">92</td>
+<td align="right">82</td>
+<td align="left">89.1%</td>
+</tr>
+<tr class="even">
+<td align="left">BK83</td>
+<td align="left">Cypress Hills-City Line</td>
+<td align="left">Brooklyn</td>
+<td align="right">63</td>
+<td align="right">56</td>
+<td align="left">88.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN01</td>
+<td align="left">Marble Hill-Inwood</td>
+<td align="left">Manhattan</td>
+<td align="right">88</td>
+<td align="right">78</td>
+<td align="left">88.6%</td>
+</tr>
+<tr class="even">
+<td align="left">SI37</td>
+<td align="left">Stapleton-Rosebank</td>
+<td align="left">Staten Island</td>
+<td align="right">51</td>
+<td align="right">45</td>
+<td align="left">88.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN20</td>
+<td align="left">Ridgewood</td>
+<td align="left">Queens</td>
+<td align="right">203</td>
+<td align="right">179</td>
+<td align="left">88.2%</td>
+</tr>
+<tr class="even">
+<td align="left">QN46</td>
+<td align="left">Bayside-Bayside Hills</td>
+<td align="left">Queens</td>
+<td align="right">135</td>
+<td align="right">119</td>
+<td align="left">88.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN31</td>
+<td align="left">Hunters Point-Sunnyside-West Maspeth</td>
+<td align="left">Queens</td>
+<td align="right">329</td>
+<td align="right">290</td>
+<td align="left">88.1%</td>
+</tr>
+<tr class="even">
+<td align="left">BK78</td>
+<td align="left">Bushwick South</td>
+<td align="left">Brooklyn</td>
+<td align="right">126</td>
+<td align="right">111</td>
+<td align="left">88.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN17</td>
+<td align="left">Forest Hills</td>
+<td align="left">Queens</td>
+<td align="right">173</td>
+<td align="right">152</td>
+<td align="left">87.9%</td>
+</tr>
+<tr class="even">
+<td align="left">MN21</td>
+<td align="left">Gramercy</td>
+<td align="left">Manhattan</td>
+<td align="right">175</td>
+<td align="right">153</td>
+<td align="left">87.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN55</td>
+<td align="left">South Ozone Park</td>
+<td align="left">Queens</td>
+<td align="right">143</td>
+<td align="right">125</td>
+<td align="left">87.4%</td>
+</tr>
+<tr class="even">
+<td align="left">SI45</td>
+<td align="left">New Dorp-Midland Beach</td>
+<td align="left">Staten Island</td>
+<td align="right">71</td>
+<td align="right">62</td>
+<td align="left">87.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN34</td>
+<td align="left">East Harlem North</td>
+<td align="left">Manhattan</td>
+<td align="right">118</td>
+<td align="right">103</td>
+<td align="left">87.3%</td>
+</tr>
+<tr class="even">
+<td align="left">MN27</td>
+<td align="left">Chinatown</td>
+<td align="left">Manhattan</td>
+<td align="right">432</td>
+<td align="right">377</td>
+<td align="left">87.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK34</td>
+<td align="left">Sunset Park East</td>
+<td align="left">Brooklyn</td>
+<td align="right">235</td>
+<td align="right">205</td>
+<td align="left">87.2%</td>
+</tr>
+<tr class="even">
+<td align="left">BK63</td>
+<td align="left">Crown Heights South</td>
+<td align="left">Brooklyn</td>
+<td align="right">47</td>
+<td align="right">41</td>
+<td align="left">87.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK77</td>
+<td align="left">Bushwick North</td>
+<td align="left">Brooklyn</td>
+<td align="right">227</td>
+<td align="right">198</td>
+<td align="left">87.2%</td>
+</tr>
+<tr class="even">
+<td align="left">QN44</td>
+<td align="left">Glen Oaks-Floral Park-New Hyde Park</td>
+<td align="left">Queens</td>
+<td align="right">39</td>
+<td align="right">34</td>
+<td align="left">87.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN15</td>
+<td align="left">Clinton</td>
+<td align="left">Manhattan</td>
+<td align="right">388</td>
+<td align="right">338</td>
+<td align="left">87.1%</td>
+</tr>
+<tr class="even">
+<td align="left">SI11</td>
+<td align="left">Charleston-Richmond Valley-Tottenville</td>
+<td align="left">Staten Island</td>
+<td align="right">69</td>
+<td align="right">60</td>
+<td align="left">87.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN56</td>
+<td align="left">Ozone Park</td>
+<td align="left">Queens</td>
+<td align="right">38</td>
+<td align="right">33</td>
+<td align="left">86.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BX59</td>
+<td align="left">Westchester-Unionport</td>
+<td align="left">Bronx</td>
+<td align="right">53</td>
+<td align="right">46</td>
+<td align="left">86.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN31</td>
+<td align="left">Lenox Hill-Roosevelt Island</td>
+<td align="left">Manhattan</td>
+<td align="right">227</td>
+<td align="right">197</td>
+<td align="left">86.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BK58</td>
+<td align="left">Flatlands</td>
+<td align="left">Brooklyn</td>
+<td align="right">75</td>
+<td align="right">65</td>
+<td align="left">86.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX49</td>
+<td align="left">Pelham Parkway</td>
+<td align="left">Bronx</td>
+<td align="right">45</td>
+<td align="right">39</td>
+<td align="left">86.7%</td>
+</tr>
+<tr class="even">
+<td align="left">MN36</td>
+<td align="left">Washington Heights South</td>
+<td align="left">Manhattan</td>
+<td align="right">134</td>
+<td align="right">116</td>
+<td align="left">86.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN03</td>
+<td align="left">Central Harlem North-Polo Grounds</td>
+<td align="left">Manhattan</td>
+<td align="right">59</td>
+<td align="right">51</td>
+<td align="left">86.4%</td>
+</tr>
+<tr class="even">
+<td align="left">QN45</td>
+<td align="left">Douglas Manor-Douglaston-Little Neck</td>
+<td align="left">Queens</td>
+<td align="right">51</td>
+<td align="right">44</td>
+<td align="left">86.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN24</td>
+<td align="left">SoHo-TriBeCa-Civic Center-Little Italy</td>
+<td align="left">Manhattan</td>
+<td align="right">552</td>
+<td align="right">476</td>
+<td align="left">86.2%</td>
+</tr>
+<tr class="even">
+<td align="left">BX41</td>
+<td align="left">Mount Hope</td>
+<td align="left">Bronx</td>
+<td align="right">58</td>
+<td align="right">50</td>
+<td align="left">86.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN14</td>
+<td align="left">Lincoln Square</td>
+<td align="left">Manhattan</td>
+<td align="right">157</td>
+<td align="right">135</td>
+<td align="left">86.0%</td>
+</tr>
+<tr class="even">
+<td align="left">BX10</td>
+<td align="left">Pelham Bay-Country Club-City Island</td>
+<td align="left">Bronx</td>
+<td align="right">57</td>
+<td align="right">49</td>
+<td align="left">86.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK91</td>
+<td align="left">East Flatbush-Farragut</td>
+<td align="left">Brooklyn</td>
+<td align="right">49</td>
+<td align="right">42</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="even">
+<td align="left">MN23</td>
+<td align="left">West Village</td>
+<td align="left">Manhattan</td>
+<td align="right">644</td>
+<td align="right">552</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN10</td>
+<td align="left">Breezy Point-Belle Harbor-Rockaway Park-Broad
+Channel</td>
+<td align="left">Queens</td>
+<td align="right">42</td>
+<td align="right">36</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="even">
+<td align="left">QN19</td>
+<td align="left">Glendale</td>
+<td align="left">Queens</td>
+<td align="right">49</td>
+<td align="right">42</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN49</td>
+<td align="left">Whitestone</td>
+<td align="left">Queens</td>
+<td align="right">49</td>
+<td align="right">42</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="even">
+<td align="left">SI35</td>
+<td align="left">New Brighton-Silver Lake</td>
+<td align="left">Staten Island</td>
+<td align="right">35</td>
+<td align="right">30</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN19</td>
+<td align="left">Turtle Bay-East Midtown</td>
+<td align="left">Manhattan</td>
+<td align="right">440</td>
+<td align="right">377</td>
+<td align="left">85.7%</td>
+</tr>
+<tr class="even">
+<td align="left">MN20</td>
+<td align="left">Murray Hill-Kips Bay</td>
+<td align="left">Manhattan</td>
+<td align="right">255</td>
+<td align="right">218</td>
+<td align="left">85.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">SI24</td>
+<td align="left">Todt Hill-Emerson Hill-Heartland Village-Lighthouse
+Hill</td>
+<td align="left">Staten Island</td>
+<td align="right">62</td>
+<td align="right">53</td>
+<td align="left">85.5%</td>
+</tr>
+<tr class="even">
+<td align="left">QN25</td>
+<td align="left">Corona</td>
+<td align="left">Queens</td>
+<td align="right">55</td>
+<td align="right">47</td>
+<td align="left">85.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX37</td>
+<td align="left">Van Nest-Morris Park-Westchester Square</td>
+<td align="left">Bronx</td>
+<td align="right">75</td>
+<td align="right">64</td>
+<td align="left">85.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN37</td>
+<td align="left">Kew Gardens Hills</td>
+<td align="left">Queens</td>
+<td align="right">34</td>
+<td align="right">29</td>
+<td align="left">85.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK81</td>
+<td align="left">Brownsville</td>
+<td align="left">Brooklyn</td>
+<td align="right">61</td>
+<td align="right">52</td>
+<td align="left">85.2%</td>
+</tr>
+<tr class="even">
+<td align="left">BX27</td>
+<td align="left">Hunts Point</td>
+<td align="left">Bronx</td>
+<td align="right">61</td>
+<td align="right">52</td>
+<td align="left">85.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX39</td>
+<td align="left">Mott Haven-Port Morris</td>
+<td align="left">Bronx</td>
+<td align="right">94</td>
+<td align="right">80</td>
+<td align="left">85.1%</td>
+</tr>
+<tr class="even">
+<td align="left">BK73</td>
+<td align="left">North Side-South Side</td>
+<td align="left">Brooklyn</td>
+<td align="right">346</td>
+<td align="right">294</td>
+<td align="left">85.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX29</td>
+<td align="left">Spuyten Duyvil-Kingsbridge</td>
+<td align="left">Bronx</td>
+<td align="right">93</td>
+<td align="right">79</td>
+<td align="left">84.9%</td>
+</tr>
+<tr class="even">
+<td align="left">BX14</td>
+<td align="left">East Concourse-Concourse Village</td>
+<td align="left">Bronx</td>
+<td align="right">46</td>
+<td align="right">39</td>
+<td align="left">84.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK90</td>
+<td align="left">East Williamsburg</td>
+<td align="left">Brooklyn</td>
+<td align="right">151</td>
+<td align="right">128</td>
+<td align="left">84.8%</td>
+</tr>
+<tr class="even">
+<td align="left">QN60</td>
+<td align="left">Kew Gardens</td>
+<td align="left">Queens</td>
+<td align="right">39</td>
+<td align="right">33</td>
+<td align="left">84.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN61</td>
+<td align="left">Jamaica</td>
+<td align="left">Queens</td>
+<td align="right">155</td>
+<td align="right">131</td>
+<td align="left">84.5%</td>
+</tr>
+<tr class="even">
+<td align="left">SI07</td>
+<td align="left">Westerleigh</td>
+<td align="left">Staten Island</td>
+<td align="right">71</td>
+<td align="right">60</td>
+<td align="left">84.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK61</td>
+<td align="left">Crown Heights North</td>
+<td align="left">Brooklyn</td>
+<td align="right">187</td>
+<td align="right">158</td>
+<td align="left">84.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BX62</td>
+<td align="left">Woodlawn-Wakefield</td>
+<td align="left">Bronx</td>
+<td align="right">58</td>
+<td align="right">49</td>
+<td align="left">84.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN32</td>
+<td align="left">Yorkville</td>
+<td align="left">Manhattan</td>
+<td align="right">174</td>
+<td align="right">147</td>
+<td align="left">84.5%</td>
+</tr>
+<tr class="even">
+<td align="left">QN15</td>
+<td align="left">Far Rockaway-Bayswater</td>
+<td align="left">Queens</td>
+<td align="right">32</td>
+<td align="right">27</td>
+<td align="left">84.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK42</td>
+<td align="left">Flatbush</td>
+<td align="left">Brooklyn</td>
+<td align="right">153</td>
+<td align="right">129</td>
+<td align="left">84.3%</td>
+</tr>
+<tr class="even">
+<td align="left">BX34</td>
+<td align="left">Melrose South-Mott Haven North</td>
+<td align="left">Bronx</td>
+<td align="right">70</td>
+<td align="right">59</td>
+<td align="left">84.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK33</td>
+<td align="left">Carroll Gardens-Columbia Street-Red Hook</td>
+<td align="left">Brooklyn</td>
+<td align="right">146</td>
+<td align="right">123</td>
+<td align="left">84.2%</td>
+</tr>
+<tr class="even">
+<td align="left">BX08</td>
+<td align="left">West Farms-Bronx River</td>
+<td align="left">Bronx</td>
+<td align="right">44</td>
+<td align="right">37</td>
+<td align="left">84.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK76</td>
+<td align="left">Greenpoint</td>
+<td align="left">Brooklyn</td>
+<td align="right">201</td>
+<td align="right">169</td>
+<td align="left">84.1%</td>
+</tr>
+<tr class="even">
+<td align="left">MN12</td>
+<td align="left">Upper West Side</td>
+<td align="left">Manhattan</td>
+<td align="right">294</td>
+<td align="right">247</td>
+<td align="left">84.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK69</td>
+<td align="left">Clinton Hill</td>
+<td align="left">Brooklyn</td>
+<td align="right">106</td>
+<td align="right">89</td>
+<td align="left">84.0%</td>
+</tr>
+<tr class="even">
+<td align="left">MN09</td>
+<td align="left">Morningside Heights</td>
+<td align="left">Manhattan</td>
+<td align="right">137</td>
+<td align="right">115</td>
+<td align="left">83.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK35</td>
+<td align="left">Stuyvesant Heights</td>
+<td align="left">Brooklyn</td>
+<td align="right">105</td>
+<td align="right">88</td>
+<td align="left">83.8%</td>
+</tr>
+<tr class="even">
+<td align="left">QN53</td>
+<td align="left">Woodhaven</td>
+<td align="left">Queens</td>
+<td align="right">85</td>
+<td align="right">71</td>
+<td align="left">83.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK09</td>
+<td align="left">Brooklyn Heights-Cobble Hill</td>
+<td align="left">Brooklyn</td>
+<td align="right">91</td>
+<td align="right">76</td>
+<td align="left">83.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BK40</td>
+<td align="left">Windsor Terrace</td>
+<td align="left">Brooklyn</td>
+<td align="right">48</td>
+<td align="right">40</td>
+<td align="left">83.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN30</td>
+<td align="left">Maspeth</td>
+<td align="left">Queens</td>
+<td align="right">60</td>
+<td align="right">50</td>
+<td align="left">83.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN57</td>
+<td align="left">Lindenwood-Howard Beach</td>
+<td align="left">Queens</td>
+<td align="right">48</td>
+<td align="right">40</td>
+<td align="left">83.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX44</td>
+<td align="left">Williamsbridge-Olinville</td>
+<td align="left">Bronx</td>
+<td align="right">65</td>
+<td align="right">54</td>
+<td align="left">83.1%</td>
+</tr>
+<tr class="even">
+<td align="left">MN40</td>
+<td align="left">Upper East Side-Carnegie Hill</td>
+<td align="left">Manhattan</td>
+<td align="right">242</td>
+<td align="right">201</td>
+<td align="left">83.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN06</td>
+<td align="left">Manhattanville</td>
+<td align="left">Manhattan</td>
+<td align="right">35</td>
+<td align="right">29</td>
+<td align="left">82.9%</td>
+</tr>
+<tr class="even">
+<td align="left">BX06</td>
+<td align="left">Belmont</td>
+<td align="left">Bronx</td>
+<td align="right">98</td>
+<td align="right">81</td>
+<td align="left">82.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN35</td>
+<td align="left">Washington Heights North</td>
+<td align="left">Manhattan</td>
+<td align="right">96</td>
+<td align="right">79</td>
+<td align="left">82.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN34</td>
+<td align="left">Queens Village</td>
+<td align="left">Queens</td>
+<td align="right">62</td>
+<td align="right">51</td>
+<td align="left">82.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK75</td>
+<td align="left">Bedford</td>
+<td align="left">Brooklyn</td>
+<td align="right">127</td>
+<td align="right">104</td>
+<td align="left">81.9%</td>
+</tr>
+<tr class="even">
+<td align="left">BX03</td>
+<td align="left">Eastchester-Edenwald-Baychester</td>
+<td align="left">Bronx</td>
+<td align="right">44</td>
+<td align="right">36</td>
+<td align="left">81.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN47</td>
+<td align="left">Ft. Totten-Bay Terrace-Clearview</td>
+<td align="left">Queens</td>
+<td align="right">33</td>
+<td align="right">27</td>
+<td align="left">81.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BK64</td>
+<td align="left">Prospect Heights</td>
+<td align="left">Brooklyn</td>
+<td align="right">104</td>
+<td align="right">85</td>
+<td align="left">81.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">SI05</td>
+<td align="left">New Springville-Bloomfield-Travis</td>
+<td align="left">Staten Island</td>
+<td align="right">60</td>
+<td align="right">49</td>
+<td align="left">81.7%</td>
+</tr>
+<tr class="even">
+<td align="left">BK60</td>
+<td align="left">Prospect Lefferts Gardens-Wingate</td>
+<td align="left">Brooklyn</td>
+<td align="right">125</td>
+<td align="right">102</td>
+<td align="left">81.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK30</td>
+<td align="left">Dyker Heights</td>
+<td align="left">Brooklyn</td>
+<td align="right">65</td>
+<td align="right">53</td>
+<td align="left">81.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BK68</td>
+<td align="left">Fort Greene</td>
+<td align="left">Brooklyn</td>
+<td align="right">102</td>
+<td align="right">83</td>
+<td align="left">81.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">SI22</td>
+<td align="left">West New Brighton-New Brighton-St. George</td>
+<td align="left">Staten Island</td>
+<td align="right">53</td>
+<td align="right">43</td>
+<td align="left">81.1%</td>
+</tr>
+<tr class="even">
+<td align="left">MN28</td>
+<td align="left">Lower East Side</td>
+<td align="left">Manhattan</td>
+<td align="right">110</td>
+<td align="right">89</td>
+<td align="left">80.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK28</td>
+<td align="left">Bensonhurst West</td>
+<td align="left">Brooklyn</td>
+<td align="right">167</td>
+<td align="right">135</td>
+<td align="left">80.8%</td>
+</tr>
+<tr class="even">
+<td align="left">BK37</td>
+<td align="left">Park Slope-Gowanus</td>
+<td align="left">Brooklyn</td>
+<td align="right">389</td>
+<td align="right">314</td>
+<td align="left">80.7%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK95</td>
+<td align="left">Erasmus</td>
+<td align="left">Brooklyn</td>
+<td align="right">62</td>
+<td align="right">50</td>
+<td align="left">80.6%</td>
+</tr>
+<tr class="even">
+<td align="left">BK19</td>
+<td align="left">Brighton Beach</td>
+<td align="left">Brooklyn</td>
+<td align="right">36</td>
+<td align="right">29</td>
+<td align="left">80.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX55</td>
+<td align="left">Soundview-Bruckner</td>
+<td align="left">Bronx</td>
+<td align="right">45</td>
+<td align="right">36</td>
+<td align="left">80.0%</td>
+</tr>
+<tr class="even">
+<td align="left">QN43</td>
+<td align="left">Bellerose</td>
+<td align="left">Queens</td>
+<td align="right">30</td>
+<td align="right">24</td>
+<td align="left">80.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK50</td>
+<td align="left">Canarsie</td>
+<td align="left">Brooklyn</td>
+<td align="right">79</td>
+<td align="right">63</td>
+<td align="left">79.7%</td>
+</tr>
+<tr class="even">
+<td align="left">MN33</td>
+<td align="left">East Harlem South</td>
+<td align="left">Manhattan</td>
+<td align="right">98</td>
+<td align="right">78</td>
+<td align="left">79.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK25</td>
+<td align="left">Homecrest</td>
+<td align="left">Brooklyn</td>
+<td align="right">93</td>
+<td align="right">74</td>
+<td align="left">79.6%</td>
+</tr>
+<tr class="even">
+<td align="left">BK32</td>
+<td align="left">Sunset Park West</td>
+<td align="left">Brooklyn</td>
+<td align="right">156</td>
+<td align="right">124</td>
+<td align="left">79.5%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK31</td>
+<td align="left">Bay Ridge</td>
+<td align="left">Brooklyn</td>
+<td align="right">233</td>
+<td align="right">185</td>
+<td align="left">79.4%</td>
+</tr>
+<tr class="even">
+<td align="left">MN17</td>
+<td align="left">Midtown-Midtown South</td>
+<td align="left">Manhattan</td>
+<td align="right">1485</td>
+<td align="right">1177</td>
+<td align="left">79.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK82</td>
+<td align="left">East New York</td>
+<td align="left">Brooklyn</td>
+<td align="right">110</td>
+<td align="right">87</td>
+<td align="left">79.1%</td>
+</tr>
+<tr class="even">
+<td align="left">QN12</td>
+<td align="left">Hammels-Arverne-Edgemere</td>
+<td align="left">Queens</td>
+<td align="right">38</td>
+<td align="right">30</td>
+<td align="left">78.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">QN35</td>
+<td align="left">Briarwood-Jamaica Hills</td>
+<td align="left">Queens</td>
+<td align="right">47</td>
+<td align="right">37</td>
+<td align="left">78.7%</td>
+</tr>
+<tr class="even">
+<td align="left">BK96</td>
+<td align="left">Rugby-Remsen Village</td>
+<td align="left">Brooklyn</td>
+<td align="right">56</td>
+<td align="right">44</td>
+<td align="left">78.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">MN13</td>
+<td align="left">Hudson Yards-Chelsea-Flatiron-Union Square</td>
+<td align="left">Manhattan</td>
+<td align="right">684</td>
+<td align="right">537</td>
+<td align="left">78.5%</td>
+</tr>
+<tr class="even">
+<td align="left">BK38</td>
+<td align="left">DUMBO-Vinegar Hill-Downtown Brooklyn-Boerum Hill</td>
+<td align="left">Brooklyn</td>
+<td align="right">280</td>
+<td align="right">216</td>
+<td align="left">77.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK17</td>
+<td align="left">Sheepshead Bay-Gerritsen Beach-Manhattan Beach</td>
+<td align="left">Brooklyn</td>
+<td align="right">109</td>
+<td align="right">84</td>
+<td align="left">77.1%</td>
+</tr>
+<tr class="even">
+<td align="left">MN25</td>
+<td align="left">Battery Park City-Lower Manhattan</td>
+<td align="left">Manhattan</td>
+<td align="right">416</td>
+<td align="right">320</td>
+<td align="left">76.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK45</td>
+<td align="left">Georgetown-Marine Park-Bergen Beach-Mill Basin</td>
+<td align="left">Brooklyn</td>
+<td align="right">71</td>
+<td align="right">54</td>
+<td align="left">76.1%</td>
+</tr>
+<tr class="even">
+<td align="left">BK41</td>
+<td align="left">Kensington-Ocean Parkway</td>
+<td align="left">Brooklyn</td>
+<td align="right">33</td>
+<td align="right">25</td>
+<td align="left">75.8%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK43</td>
+<td align="left">Midwood</td>
+<td align="left">Brooklyn</td>
+<td align="right">53</td>
+<td align="right">40</td>
+<td align="left">75.5%</td>
+</tr>
+<tr class="even">
+<td align="left">QN08</td>
+<td align="left">St. Albans</td>
+<td align="left">Queens</td>
+<td align="right">48</td>
+<td align="right">36</td>
+<td align="left">75.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BK79</td>
+<td align="left">Ocean Hill</td>
+<td align="left">Brooklyn</td>
+<td align="right">31</td>
+<td align="right">23</td>
+<td align="left">74.2%</td>
+</tr>
+<tr class="even">
+<td align="left">QN41</td>
+<td align="left">Fresh Meadows-Utopia</td>
+<td align="left">Queens</td>
+<td align="right">37</td>
+<td align="right">27</td>
+<td align="left">73.0%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX09</td>
+<td align="left">Soundview-Castle Hill-Clason Point-Harding Park</td>
+<td align="left">Bronx</td>
+<td align="right">33</td>
+<td align="right">24</td>
+<td align="left">72.7%</td>
+</tr>
+<tr class="even">
+<td align="left">BK21</td>
+<td align="left">Seagate-Coney Island</td>
+<td align="left">Brooklyn</td>
+<td align="right">45</td>
+<td align="right">32</td>
+<td align="left">71.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX46</td>
+<td align="left">Parkchester</td>
+<td align="left">Bronx</td>
+<td align="right">41</td>
+<td align="right">28</td>
+<td align="left">68.3%</td>
+</tr>
+<tr class="even">
+<td align="left">QN98</td>
+<td align="left">Airport</td>
+<td align="left">Queens</td>
+<td align="right">41</td>
+<td align="right">28</td>
+<td align="left">68.3%</td>
+</tr>
+<tr class="odd">
+<td align="left">BX63</td>
+<td align="left">West Concourse</td>
+<td align="left">Bronx</td>
+<td align="right">127</td>
+<td align="right">84</td>
+<td align="left">66.1%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(neighborhood_extremes,
+       aes(x = fct_reorder(label, prevalence), y = prevalence, fill = group)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = percent(prevalence, accuracy = 0.1)), hjust = -0.05, size = 3) +
+  coord_flip() +
+  facet_wrap(~ group, scales = &quot;free_y&quot;) +
+  scale_fill_manual(values = c(&quot;Highest prevalence&quot; = &quot;#D95F02&quot;,
+                               &quot;Lowest prevalence&quot; = &quot;#1B9E77&quot;)) +
+  scale_y_continuous(labels = percent, limits = c(0, 1),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(title = &quot;Neighborhoods with the Highest and Lowest Critical Violation Prevalence&quot;,
+       x = NULL, y = &quot;Critical violation prevalence&quot;)</code></pre>
+<p><img src="geographic_analysis_files/figure-html/neighborhood-extremes-1.png" alt="" width="100%" /></p>
+<p>The threshold sensitivity check shows how many neighborhoods remain
+at minimum sample sizes of 20, 30, and 50. The set of neighborhoods and
+extreme values should be interpreted with sample size in mind,
+especially near the threshold.</p>
+<pre class="r"><code>ggplot(neighborhood_30, aes(x = fct_reorder(nta_borough, prevalence), y = prevalence)) +
+  geom_boxplot(outlier.shape = NA, fill = &quot;#D9EAF7&quot;, color = &quot;#2C7FB8&quot;) +
+  geom_jitter(width = 0.12, alpha = 0.55, size = 1.8, color = &quot;#2C7FB8&quot;) +
+  coord_flip() +
+  scale_y_continuous(labels = percent, limits = c(0.5, 1)) +
+  labs(title = &quot;Within-Borough Variation Across Neighborhoods&quot;,
+       x = &quot;Borough&quot;, y = &quot;Neighborhood critical violation prevalence&quot;)</code></pre>
+<p><img src="geographic_analysis_files/figure-html/within-borough-plot-1.png" alt="" width="100%" /></p>
+<p>Neighborhood prevalence varies within boroughs, so borough averages
+do not fully describe the local pattern. These differences are
+descriptive and may reflect cuisine composition, inspection timing, or
+other characteristics that are not adjusted for here.</p>
+</div>
+<div id="geographic-visualization" class="section level1">
+<h1>Geographic Visualization</h1>
+<p>The choropleth uses the official 2010 NTA boundaries. Prevalence is
+shown only for neighborhoods with at least 30 restaurants and known
+critical status. Gray polygons indicate no restaurant data or
+insufficient sample size; they do not indicate zero critical violations.
+Borough analysis does not require a valid NTA or coordinate, while
+neighborhood analysis does not require a coordinate.</p>
+<pre class="r"><code>observed_map &lt;- map_data |&gt; filter(map_status == &quot;Observed prevalence&quot;)
+grey_map &lt;- map_data |&gt; filter(map_status != &quot;Observed prevalence&quot;)
+
+ggplot() +
+  geom_sf(data = grey_map, fill = &quot;grey85&quot;, color = &quot;white&quot;, linewidth = 0.1) +
+  geom_sf(data = observed_map, aes(fill = prevalence), color = &quot;white&quot;, linewidth = 0.1) +
+  scale_fill_viridis_c(labels = percent, limits = c(0.6, 1), option = &quot;C&quot;,
+                       name = &quot;Critical violation prevalence&quot;, na.value = &quot;grey85&quot;) +
+  labs(title = &quot;NYC 2010 NTA Critical Violation Prevalence&quot;,
+       subtitle = &quot;Gray: no restaurant data or fewer than 30 restaurants&quot;,
+       caption = &quot;Source: NYC DCP 2010 NTA boundaries; downloaded 2026-12-05.&quot;) +
+  theme_void() +
+  theme(plot.title = element_text(face = &quot;bold&quot;), legend.position = &quot;right&quot;)</code></pre>
+<p><img src="geographic_analysis_files/figure-html/choropleth-1.png" alt="" width="100%" /></p>
+</div>
+<div id="sensitivity-analysis" class="section level1">
+<h1>Sensitivity Analysis</h1>
+<p>The recent three-year subset includes inspections dated from
+2023-12-05 through 2026-12-05. The table compares borough prevalence
+with the primary sample.</p>
+<pre class="r"><code>kable(
+  borough_sensitivity |&gt;
+    mutate(across(c(full_prevalence, recent_prevalence), ~ percent(.x, accuracy = 0.1)),
+           delta_percentage_points = number(delta_percentage_points, accuracy = 0.1)),
+  col.names = c(&quot;Borough&quot;, &quot;Full prevalence&quot;, &quot;Recent 3-year prevalence&quot;, &quot;Difference (percentage points)&quot;),
+  caption = &quot;Full versus recent three-year borough prevalence&quot;
+)</code></pre>
+<table>
+<caption>Full versus recent three-year borough prevalence</caption>
+<colgroup>
+<col width="16%" />
+<col width="18%" />
+<col width="29%" />
+<col width="36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="left">Full prevalence</th>
+<th align="left">Recent 3-year prevalence</th>
+<th align="left">Difference (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="left">86.9%</td>
+<td align="left">86.9%</td>
+<td align="left">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="left">86.9%</td>
+<td align="left">87.2%</td>
+<td align="left">0.3</td>
+</tr>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="left">84.5%</td>
+<td align="left">84.5%</td>
+<td align="left">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">Manhattan</td>
+<td align="left">83.6%</td>
+<td align="left">83.7%</td>
+<td align="left">0.1</td>
+</tr>
+<tr class="odd">
+<td align="left">Brooklyn</td>
+<td align="left">82.7%</td>
+<td align="left">82.7%</td>
+<td align="left">0.1</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>kable(sensitivity_summary, col.names = c(&quot;Measure&quot;, &quot;Value&quot;),
+      caption = &quot;Sensitivity analysis sample sizes and neighborhood overlap&quot;)</code></pre>
+<table>
+<caption>Sensitivity analysis sample sizes and neighborhood
+overlap</caption>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Full borough analysis restaurants</td>
+<td align="right">21050</td>
+</tr>
+<tr class="even">
+<td align="left">Recent 3-year borough analysis restaurants</td>
+<td align="right">20696</td>
+</tr>
+<tr class="odd">
+<td align="left">Full neighborhoods meeting n &gt;= 30</td>
+<td align="right">161</td>
+</tr>
+<tr class="even">
+<td align="left">Recent neighborhoods meeting n &gt;= 30</td>
+<td align="right">160</td>
+</tr>
+<tr class="odd">
+<td align="left">Overlap of full/recent top 10 neighborhoods</td>
+<td align="right">9</td>
+</tr>
+</tbody>
+</table>
+<p>The recent three-year results are similar to the primary borough
+pattern. The full and recent neighborhood comparisons should still be
+interpreted as sensitivity analyses because inspection timing differs
+across restaurants.</p>
+</div>
+<div id="key-findings" class="section level1">
+<h1>Key Findings</h1>
+<p>Queens and Staten Island had the highest borough prevalence (about
+86.9%), whereas Brooklyn had the lowest (about 82.7%), a difference of
+approximately 4.2 percentage points. The chi-square test detected a
+statistical association, but Cramer’s V was small, so the large sample
+size should not be confused with a large geographic difference.</p>
+<p>Among neighborhoods with at least 30 restaurants, prevalence ranged
+from about 66.1% in West Concourse (n = 127) to 97.8% in Fordham South
+(n = 45). This within-borough variation shows why borough summaries
+alone do not capture all neighborhood-level patterns. The recent
+three-year sensitivity analysis keeps the broad borough ordering
+similar, supporting the primary descriptive pattern while not
+eliminating concerns about differing inspection dates.</p>
+</div>
+<div id="limitations" class="section level1">
+<h1>Limitations</h1>
+<p>This is a descriptive, observational analysis and does not establish
+causal geographic effects or estimate food-poisoning risk. Neighborhood
+sample sizes, missing NTA information, and inspection timing may affect
+prevalence estimates. Cuisine composition, restaurant characteristics,
+and other potential confounders were not adjusted for. The primary
+sample uses one eligible graded inspection per restaurant, so older
+selected inspections may not represent current conditions. The 2010 NTA
+boundaries match the four-character NTA codes in the cleaned data; they
+should not be mixed with the later 2020 NTA version.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="P8105 Final Project Group" />
+
+
+<title>RQ3: Critical Violation Type Analysis</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">What's Behind the Grade?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_methods.html">Data &amp; Methods</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analysis
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="eda.html">Exploratory Analysis</a>
+    </li>
+    <li>
+      <a href="geographic_analysis.html">Geographic Analysis</a>
+    </li>
+    <li>
+      <a href="within_grade_analysis.html">Within-grade Analysis</a>
+    </li>
+    <li>
+      <a href="violation_analysis.html">Critical Violation Analysis</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Interactive Tools
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="interactive_tools.html">Explore Map</a>
+    </li>
+    <li>
+      <a href="interactive_tools.html">Compare Restaurants</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/skeletonlz/p8105_final_project">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">RQ3: Critical Violation Type Analysis</h1>
+<h4 class="author">P8105 Final Project Group</h4>
+
+</div>
+
+
+<div id="research-question" class="section level1">
+<h1>Research Question</h1>
+<p>Which types of critical violations are most common, and do their
+patterns vary by location?</p>
+<p>This is a descriptive analysis of selected latest eligible
+inspections for 21,070 restaurants. Recorded violation prevalence is not
+a measure of current health risk or food-poisoning probability.</p>
+</div>
+<div id="methods-and-violation-classification" class="section level1">
+<h1>Methods and Violation Classification</h1>
+<p><code>violation_code</code> is the primary classification variable.
+Critical records are identified using
+<code>critical_flag == "Critical"</code>. Each
+restaurant–inspection–code combination is counted once. The label
+dictionary in <code>data/violation_labels.csv</code> provides short
+consumer-facing labels while the original code and full description
+remain in the underlying data. When one code has multiple descriptions,
+the first observed full description is displayed in summary tables; the
+code is not split or merged, and all descriptions remain available
+through <code>critical_code_descriptions</code>.</p>
+<p>Restaurant-level recorded prevalence uses affected restaurants
+divided by all eligible restaurants with known critical status, not only
+restaurants with violation rows. A restaurant can contribute to multiple
+violation types, so prevalences do not sum to 100%. The occurrence share
+uses recorded critical violation-code occurrences as its
+denominator.</p>
+<pre class="r"><code>kable(tibble(
+  measure = c(&quot;Restaurants&quot;, &quot;Known critical status restaurants&quot;, &quot;Critical code records&quot;,
+              &quot;Distinct critical codes&quot;, &quot;Code-description pairs with &gt;1 description&quot;),
+  value = c(nrow(restaurant_latest), city_denominator, city_occurrences,
+            n_distinct(critical_records$violation_code),
+            sum(critical_code_descriptions$n_descriptions &gt; 1))),
+  col.names = c(&quot;Validation measure&quot;, &quot;Value&quot;), caption = &quot;Violation data validation&quot;)</code></pre>
+<table>
+<caption>Violation data validation</caption>
+<thead>
+<tr class="header">
+<th align="left">Validation measure</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Restaurants</td>
+<td align="right">21070</td>
+</tr>
+<tr class="even">
+<td align="left">Known critical status restaurants</td>
+<td align="right">21070</td>
+</tr>
+<tr class="odd">
+<td align="left">Critical code records</td>
+<td align="right">25135</td>
+</tr>
+<tr class="even">
+<td align="left">Distinct critical codes</td>
+<td align="right">43</td>
+</tr>
+<tr class="odd">
+<td align="left">Code-description pairs with &gt;1 description</td>
+<td align="right">18</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="most-common-critical-violations" class="section level1">
+<h1>Most Common Critical Violations</h1>
+<pre class="r"><code>kable(top10 |&gt; mutate(restaurant_prevalence = percent(restaurant_prevalence, accuracy = 0.1),
+                     occurrence_share = percent(occurrence_share, accuracy = 0.1)) |&gt;
+        select(violation_code, short_label, affected_restaurants,
+               restaurant_prevalence, occurrence_share, original_description),
+      col.names = c(&quot;Code&quot;, &quot;Short label&quot;, &quot;Affected restaurants&quot;, &quot;Restaurant prevalence&quot;,
+                    &quot;Share of critical code records&quot;, &quot;Original description&quot;),
+      caption = &quot;Top 10 critical violation codes by affected restaurants&quot;)</code></pre>
+<table>
+<caption>Top 10 critical violation codes by affected
+restaurants</caption>
+<colgroup>
+<col width="1%" />
+<col width="12%" />
+<col width="5%" />
+<col width="5%" />
+<col width="7%" />
+<col width="67%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="left">Short label</th>
+<th align="right">Affected restaurants</th>
+<th align="left">Restaurant prevalence</th>
+<th align="left">Share of critical code records</th>
+<th align="left">Original description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">06D</td>
+<td align="left">Food contact surface not sanitized</td>
+<td align="right">4019</td>
+<td align="left">19.1%</td>
+<td align="left">16.0%</td>
+<td align="left">Food contact surface not properly washed, rinsed and
+sanitized after each use and following any activity when contamination
+may have occurred.</td>
+</tr>
+<tr class="even">
+<td align="left">06C</td>
+<td align="left">Food or equipment not protected from contamination</td>
+<td align="right">3660</td>
+<td align="left">17.4%</td>
+<td align="left">14.6%</td>
+<td align="left">Food, supplies, or equipment not protected from
+potential source of contamination during storage, preparation,
+transportation, display, service or from customer’s refillable, reusable
+container. Condiments not in single-service containers or dispensed
+directly by the vendor.</td>
+</tr>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="left">Cold food above safe temperature</td>
+<td align="right">3207</td>
+<td align="left">15.2%</td>
+<td align="left">12.8%</td>
+<td align="left">Cold TCS food item held above 41 °F; smoked or
+processed fish held above 38 °F; intact raw eggs held above 45 °F; or
+reduced oxygen packaged (ROP) TCS foods held above required temperatures
+except during active necessary preparation.</td>
+</tr>
+<tr class="even">
+<td align="left">02B</td>
+<td align="left">Hot food below safe holding temperature</td>
+<td align="right">2610</td>
+<td align="left">12.4%</td>
+<td align="left">10.4%</td>
+<td align="left">Hot TCS food item not held at or above 140 °F.</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="left">Evidence of mice</td>
+<td align="right">2016</td>
+<td align="left">9.6%</td>
+<td align="left">8.0%</td>
+<td align="left">Evidence of mice or live mice in establishment’s food
+or non-food areas.</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="left">Evidence of flies</td>
+<td align="right">1815</td>
+<td align="left">8.6%</td>
+<td align="left">7.2%</td>
+<td align="left">Filth flies or food/refuse/sewage associated with
+(FRSA) flies or other nuisance pests in establishment’s food and/or
+non-food areas. FRSA flies include house flies, blow flies, bottle
+flies, flesh flies, drain flies, Phorid flies and fruit flies.</td>
+</tr>
+<tr class="odd">
+<td align="left">06F</td>
+<td align="left">Improperly stored wiping cloths</td>
+<td align="right">1072</td>
+<td align="left">5.1%</td>
+<td align="left">4.3%</td>
+<td align="left">Wiping cloths not stored clean and dry, or in a
+sanitizing solution, between uses.</td>
+</tr>
+<tr class="even">
+<td align="left">06E</td>
+<td align="left">Sanitized equipment not maintained</td>
+<td align="right">1019</td>
+<td align="left">4.8%</td>
+<td align="left">4.1%</td>
+<td align="left">Sanitized equipment or utensil, including in-use food
+dispensing utensil, improperly used or stored.</td>
+</tr>
+<tr class="odd">
+<td align="left">04A</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+<td align="right">953</td>
+<td align="left">4.5%</td>
+<td align="left">3.8%</td>
+<td align="left">Food Protection Certificate (FPC) not held by manager
+or supervisor of food operations.</td>
+</tr>
+<tr class="even">
+<td align="left">04H</td>
+<td align="left">Raw or prepared food is adulterated</td>
+<td align="right">847</td>
+<td align="left">4.0%</td>
+<td align="left">3.4%</td>
+<td align="left">Raw, cooked or prepared food is adulterated,
+contaminated, cross-contaminated, or not discarded in accordance with
+HACCP plan.</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(top10, aes(x = fct_reorder(short_label, restaurant_prevalence),
+                  y = restaurant_prevalence)) +
+  geom_col(fill = &quot;#2C7FB8&quot;) +
+  geom_text(aes(label = paste0(comma(affected_restaurants), &quot; (&quot;,
+                               percent(restaurant_prevalence, accuracy = 0.1), &quot;)&quot;)),
+            hjust = -0.05, size = 3) +
+  coord_flip() + scale_y_continuous(labels = percent,
+                                    expand = expansion(mult = c(0, 0.12))) +
+  labs(title = &quot;Most Common Critical Violation Types&quot;,
+       subtitle = paste0(&quot;Denominator: &quot;, comma(city_denominator),
+                         &quot; eligible restaurants with known critical status&quot;),
+       x = NULL, y = &quot;Restaurant-level recorded prevalence&quot;)</code></pre>
+<p><img src="violation_analysis_files/figure-html/top10-plot-1.png" alt="" width="100%" /></p>
+</div>
+<div id="geographic-variation" class="section level1">
+<h1>Geographic Variation</h1>
+<p>Borough denominators include every restaurant with valid Borough and
+known critical status, including restaurants without any recorded
+critical violation. Restaurants with missing violation information are
+not treated as confirmed non-violations. The same citywide Top 10 codes
+are used across all boroughs.</p>
+<pre class="r"><code>ggplot(borough_code_summary,
+       aes(x = short_label, y = fct_reorder(boro, prevalence), fill = prevalence)) +
+  geom_tile(color = &quot;white&quot;) +
+  geom_text(aes(label = percent(prevalence, accuracy = 0.1)), size = 2.8) +
+  scale_fill_viridis_c(labels = percent, option = &quot;C&quot;) +
+  labs(title = &quot;Top Critical Violation Prevalence by Borough&quot;,
+       x = &quot;Critical violation type&quot;, y = &quot;Borough&quot;, fill = &quot;Recorded prevalence&quot;) +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))</code></pre>
+<p><img src="violation_analysis_files/figure-html/borough-heatmap-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>kable(borough_ranges |&gt; mutate(across(c(minimum, maximum), ~ percent(.x, accuracy = 0.1)),
+                                difference_pp = number(difference_pp, accuracy = 0.1)),
+      col.names = c(&quot;Code&quot;, &quot;Short label&quot;, &quot;Minimum prevalence&quot;, &quot;Maximum prevalence&quot;,
+                    &quot;Range (percentage points)&quot;),
+      caption = &quot;Borough variation in the prevalence of common critical violations&quot;)</code></pre>
+<table>
+<caption>Borough variation in the prevalence of common critical
+violations</caption>
+<colgroup>
+<col width="4%" />
+<col width="42%" />
+<col width="15%" />
+<col width="15%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="left">Short label</th>
+<th align="left">Minimum prevalence</th>
+<th align="left">Maximum prevalence</th>
+<th align="left">Range (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">06C</td>
+<td align="left">Food or equipment not protected from contamination</td>
+<td align="left">12.8%</td>
+<td align="left">21.5%</td>
+<td align="left">8.7</td>
+</tr>
+<tr class="even">
+<td align="left">06D</td>
+<td align="left">Food contact surface not sanitized</td>
+<td align="left">16.2%</td>
+<td align="left">22.5%</td>
+<td align="left">6.3</td>
+</tr>
+<tr class="odd">
+<td align="left">02B</td>
+<td align="left">Hot food below safe holding temperature</td>
+<td align="left">11.0%</td>
+<td align="left">16.2%</td>
+<td align="left">5.2</td>
+</tr>
+<tr class="even">
+<td align="left">06F</td>
+<td align="left">Improperly stored wiping cloths</td>
+<td align="left">4.4%</td>
+<td align="left">7.7%</td>
+<td align="left">3.3</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="left">Evidence of mice</td>
+<td align="left">7.9%</td>
+<td align="left">11.1%</td>
+<td align="left">3.2</td>
+</tr>
+<tr class="even">
+<td align="left">02G</td>
+<td align="left">Cold food above safe temperature</td>
+<td align="left">14.5%</td>
+<td align="left">16.8%</td>
+<td align="left">2.3</td>
+</tr>
+<tr class="odd">
+<td align="left">06E</td>
+<td align="left">Sanitized equipment not maintained</td>
+<td align="left">4.0%</td>
+<td align="left">6.3%</td>
+<td align="left">2.3</td>
+</tr>
+<tr class="even">
+<td align="left">04H</td>
+<td align="left">Raw or prepared food is adulterated</td>
+<td align="left">2.5%</td>
+<td align="left">4.6%</td>
+<td align="left">2.1</td>
+</tr>
+<tr class="odd">
+<td align="left">04A</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+<td align="left">3.7%</td>
+<td align="left">5.7%</td>
+<td align="left">2.0</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="left">Evidence of flies</td>
+<td align="left">7.5%</td>
+<td align="left">9.0%</td>
+<td align="left">1.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="violation-patterns-by-grade" class="section level1">
+<h1>Violation Patterns by Grade</h1>
+<p>Grade-specific denominators are 19,053 Grade A, 1,604 Grade B, and
+413 Grade C restaurants. These comparisons are descriptive and are
+affected by the completeness and timing of recorded inspection
+information.</p>
+<pre class="r"><code>ggplot(grade_code_summary,
+       aes(x = short_label, y = grade, fill = prevalence)) +
+  geom_tile(color = &quot;white&quot;) +
+  geom_text(aes(label = percent(prevalence, accuracy = 0.1)), size = 2.8) +
+  scale_fill_viridis_c(labels = percent, option = &quot;C&quot;) +
+  labs(title = &quot;Top Critical Violation Prevalence by Grade&quot;,
+       x = &quot;Critical violation type&quot;, y = &quot;Grade&quot;, fill = &quot;Recorded prevalence&quot;) +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))</code></pre>
+<p><img src="violation_analysis_files/figure-html/grade-heatmap-1.png" alt="" width="100%" /></p>
+</div>
+<div id="grade-a-violation-profile" class="section level1">
+<h1>Grade A Violation Profile</h1>
+<pre class="r"><code>kable(grade_a_top10 |&gt; mutate(prevalence = percent(prevalence, accuracy = 0.1)) |&gt;
+        select(violation_code, short_label, affected_restaurants, prevalence),
+      col.names = c(&quot;Code&quot;, &quot;Short label&quot;, &quot;Grade A restaurants&quot;, &quot;Recorded prevalence&quot;),
+      caption = &quot;Top critical violation types among Grade A restaurants&quot;)</code></pre>
+<table>
+<caption>Top critical violation types among Grade A
+restaurants</caption>
+<colgroup>
+<col width="5%" />
+<col width="53%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="left">Short label</th>
+<th align="right">Grade A restaurants</th>
+<th align="left">Recorded prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">06D</td>
+<td align="left">Food contact surface not sanitized</td>
+<td align="right">3495</td>
+<td align="left">18.3%</td>
+</tr>
+<tr class="even">
+<td align="left">06C</td>
+<td align="left">Food or equipment not protected from contamination</td>
+<td align="right">3088</td>
+<td align="left">16.2%</td>
+</tr>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="left">Cold food above safe temperature</td>
+<td align="right">2404</td>
+<td align="left">12.6%</td>
+</tr>
+<tr class="even">
+<td align="left">02B</td>
+<td align="left">Hot food below safe holding temperature</td>
+<td align="right">1921</td>
+<td align="left">10.1%</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="left">Evidence of mice</td>
+<td align="right">1320</td>
+<td align="left">6.9%</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="left">Evidence of flies</td>
+<td align="right">1316</td>
+<td align="left">6.9%</td>
+</tr>
+<tr class="odd">
+<td align="left">06F</td>
+<td align="left">Improperly stored wiping cloths</td>
+<td align="right">950</td>
+<td align="left">5.0%</td>
+</tr>
+<tr class="even">
+<td align="left">06E</td>
+<td align="left">Sanitized equipment not maintained</td>
+<td align="right">871</td>
+<td align="left">4.6%</td>
+</tr>
+<tr class="odd">
+<td align="left">04H</td>
+<td align="left">Raw or prepared food is adulterated</td>
+<td align="right">607</td>
+<td align="left">3.2%</td>
+</tr>
+<tr class="even">
+<td align="left">04A</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+<td align="right">576</td>
+<td align="left">3.0%</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>ggplot(grade_a_top10,
+       aes(x = fct_reorder(short_label, prevalence), y = prevalence)) +
+  geom_col(fill = &quot;#7FCDBB&quot;) +
+  geom_text(aes(label = paste0(comma(affected_restaurants), &quot; (&quot;,
+                               percent(prevalence, accuracy = 0.1), &quot;)&quot;)),
+            hjust = -0.05, size = 3) +
+  coord_flip() + scale_y_continuous(labels = percent,
+                                    expand = expansion(mult = c(0, 0.12))) +
+  labs(title = &quot;Top Critical Violation Types among Grade A Restaurants&quot;,
+       x = NULL, y = &quot;Restaurant-level recorded prevalence&quot;)</code></pre>
+<p><img src="violation_analysis_files/figure-html/grade-a-plot-1.png" alt="" width="100%" /></p>
+<p>The Grade A profile shows that the same letter grade can contain
+different underlying violation types. This extends the within-grade
+comparison by showing which specific issues are represented in the
+recorded inspections.</p>
+</div>
+<div id="sensitivity-analysis" class="section level1">
+<h1>Sensitivity Analysis</h1>
+<p>The recent three-year subset includes inspections dated from
+2023-12-05 through 2026-12-05. The same citywide Top 10 code set is used
+to compare prevalence and rank changes.</p>
+<pre class="r"><code>kable(top10_sensitivity |&gt; mutate(full_prevalence = percent(full_prevalence, accuracy = 0.1),
+                                  recent_prevalence = percent(recent_prevalence, accuracy = 0.1),
+                                  change_pp = number(change_pp, accuracy = 0.1)) |&gt;
+        select(violation_code, short_label, full_prevalence, recent_prevalence,
+               change_pp, full_rank, recent_rank, rank_change),
+      col.names = c(&quot;Code&quot;, &quot;Short label&quot;, &quot;Full prevalence&quot;, &quot;Recent prevalence&quot;,
+                    &quot;Change (pp)&quot;, &quot;Full rank&quot;, &quot;Recent rank&quot;, &quot;Rank change&quot;),
+      caption = &quot;Full versus recent three-year prevalence among citywide Top 10 codes&quot;)</code></pre>
+<table>
+<caption>Full versus recent three-year prevalence among citywide Top 10
+codes</caption>
+<colgroup>
+<col width="3%" />
+<col width="37%" />
+<col width="11%" />
+<col width="13%" />
+<col width="8%" />
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="left">Short label</th>
+<th align="left">Full prevalence</th>
+<th align="left">Recent prevalence</th>
+<th align="left">Change (pp)</th>
+<th align="right">Full rank</th>
+<th align="right">Recent rank</th>
+<th align="right">Rank change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">06D</td>
+<td align="left">Food contact surface not sanitized</td>
+<td align="left">19.1%</td>
+<td align="left">19.1%</td>
+<td align="left">0.0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">06C</td>
+<td align="left">Food or equipment not protected from contamination</td>
+<td align="left">17.4%</td>
+<td align="left">17.5%</td>
+<td align="left">0.2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="left">Cold food above safe temperature</td>
+<td align="left">15.2%</td>
+<td align="left">15.3%</td>
+<td align="left">0.1</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">02B</td>
+<td align="left">Hot food below safe holding temperature</td>
+<td align="left">12.4%</td>
+<td align="left">12.5%</td>
+<td align="left">0.1</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="left">Evidence of mice</td>
+<td align="left">9.6%</td>
+<td align="left">9.5%</td>
+<td align="left">-0.1</td>
+<td align="right">5</td>
+<td align="right">5</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="left">Evidence of flies</td>
+<td align="left">8.6%</td>
+<td align="left">8.6%</td>
+<td align="left">0.0</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">06F</td>
+<td align="left">Improperly stored wiping cloths</td>
+<td align="left">5.1%</td>
+<td align="left">5.1%</td>
+<td align="left">0.0</td>
+<td align="right">7</td>
+<td align="right">7</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">06E</td>
+<td align="left">Sanitized equipment not maintained</td>
+<td align="left">4.8%</td>
+<td align="left">4.8%</td>
+<td align="left">0.0</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">04A</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+<td align="left">4.5%</td>
+<td align="left">4.5%</td>
+<td align="left">-0.1</td>
+<td align="right">9</td>
+<td align="right">9</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">04H</td>
+<td align="left">Raw or prepared food is adulterated</td>
+<td align="left">4.0%</td>
+<td align="left">4.0%</td>
+<td align="left">0.0</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>recent_borough_code |&gt;
+  filter(violation_code %in% top10_codes) |&gt;
+  left_join(borough_code_summary |&gt; select(boro, violation_code, full_prevalence = prevalence),
+            by = c(&quot;boro&quot;, &quot;violation_code&quot;)) |&gt;
+  mutate(recent_prevalence = affected_restaurants / eligible_restaurants,
+         change_pp = 100 * (recent_prevalence - full_prevalence)) |&gt;
+  group_by(violation_code) |&gt;
+  summarise(max_abs_borough_change_pp = max(abs(change_pp), na.rm = TRUE), .groups = &quot;drop&quot;) |&gt;
+  left_join(violation_labels, by = &quot;violation_code&quot;) |&gt;
+  arrange(desc(max_abs_borough_change_pp)) |&gt;
+  kable(col.names = c(&quot;Code&quot;, &quot;Maximum absolute borough change (pp)&quot;, &quot;Short label&quot;),
+        caption = &quot;Sensitivity of borough-level prevalence for the Top 10 codes&quot;)</code></pre>
+<table>
+<caption>Sensitivity of borough-level prevalence for the Top 10
+codes</caption>
+<colgroup>
+<col width="5%" />
+<col width="39%" />
+<col width="54%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Code</th>
+<th align="right">Maximum absolute borough change (pp)</th>
+<th align="left">Short label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">04H</td>
+<td align="right">0.3274352</td>
+<td align="left">Raw or prepared food is adulterated</td>
+</tr>
+<tr class="even">
+<td align="left">06F</td>
+<td align="right">0.2515396</td>
+<td align="left">Improperly stored wiping cloths</td>
+</tr>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="right">0.2137160</td>
+<td align="left">Cold food above safe temperature</td>
+</tr>
+<tr class="even">
+<td align="left">06C</td>
+<td align="right">0.1910038</td>
+<td align="left">Food or equipment not protected from contamination</td>
+</tr>
+<tr class="odd">
+<td align="left">06D</td>
+<td align="right">0.1908231</td>
+<td align="left">Food contact surface not sanitized</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="right">0.1626334</td>
+<td align="left">Evidence of flies</td>
+</tr>
+<tr class="odd">
+<td align="left">02B</td>
+<td align="right">0.1372723</td>
+<td align="left">Hot food below safe holding temperature</td>
+</tr>
+<tr class="even">
+<td align="left">04A</td>
+<td align="right">0.1091367</td>
+<td align="left">Food is contaminated or cross-contaminated</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="right">0.0993402</td>
+<td align="left">Evidence of mice</td>
+</tr>
+<tr class="even">
+<td align="left">06E</td>
+<td align="right">0.0910747</td>
+<td align="left">Sanitized equipment not maintained</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="key-findings" class="section level1">
+<h1>Key Findings</h1>
+<p>The most common critical violation types are identified using
+restaurant-level recorded prevalence, so the results reflect how many
+restaurants had each recorded code rather than the number of violation
+rows alone. Borough patterns can be compared directly because the same
+Top 10 codes and borough-specific restaurant denominators are used.
+Grade A restaurants also have a measurable profile of recorded critical
+violations, showing why a letter grade alone does not summarize all
+inspection details.</p>
+</div>
+<div id="limitations" class="section level1">
+<h1>Limitations</h1>
+<p>Recorded violation prevalence is not a measure of current conditions,
+health risk, or food-poisoning probability. Restaurants may have
+different inspection dates and inspection histories. Differences may
+reflect inspection standards, cuisine composition, restaurant
+characteristics, or other unmeasured factors. Missing information and
+the finite set of violation codes can affect observed patterns. The
+short labels are transparent summaries of the original codes, not new
+classifications, and the original descriptions should be consulted for
+detail.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

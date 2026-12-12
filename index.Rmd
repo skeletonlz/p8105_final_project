@@ -1,0 +1,133 @@
+---
+title: null
+output:
+  html_document:
+    toc: false
+    css: styles.css
+---
+
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(tidyverse))
+restaurant_latest <- readRDS("data/restaurant_latest.rds")
+violations_latest <- readRDS("data/violations_latest.rds")
+known <- restaurant_latest |> filter(!is.na(has_critical))
+critical_codes <- violations_latest |> filter(critical_flag == "Critical", !is.na(violation_code)) |> distinct(violation_code)
+boro_home <- known |> filter(!is.na(boro)) |> group_by(boro) |>
+  summarise(n = n(), critical = sum(has_critical), prevalence = mean(has_critical), .groups = "drop") |>
+  arrange(prevalence)
+pair_home <- restaurant_latest |>
+  filter(camis %in% c("50149513", "50009079")) |>
+  select(camis, dba, grade, score, inspection_date, n_critical, n_violations)
+labels_home <- readr::read_csv("data/violation_labels.csv", show_col_types = FALSE) |>
+  distinct(violation_code, .keep_all = TRUE)
+top5_home <- violations_latest |>
+  filter(critical_flag == "Critical", !is.na(violation_code)) |>
+  distinct(camis, inspection_id, violation_code) |>
+  count(violation_code, name = "affected") |>
+  arrange(desc(affected), violation_code) |>
+  slice_head(n = 5) |>
+  left_join(labels_home, by = "violation_code")
+```
+
+<div class="hero">
+<h1>What's Behind the Grade?</h1>
+<h2>Understanding NYC Restaurant Inspection Records Beyond Letter Grades</h2>
+<p>Columbia University · P8105 Final Project · Fall 2026</p>
+<p>Restaurant letter grades are useful public summaries. This project examines the inspection findings, geographic patterns and critical violation types that sit behind those summaries.</p>
+<div class="hero-actions"><a class="btn btn-primary" href="report.html">Read Full Report</a><a class="btn btn-outline" href="https://github.com/skeletonlz/p8105_final_project">GitHub Repository</a><a class="btn btn-outline" href="#screencast">Watch Screencast</a></div>
+</div>
+
+<div class="stats">
+<div class="stat-card"><div class="stat-value">`r scales::comma(nrow(restaurant_latest))`</div><div class="stat-label">Restaurants analyzed</div></div>
+<div class="stat-card"><div class="stat-value">`r scales::percent(mean(known$has_critical), accuracy = 0.1)`</div><div class="stat-label">Recorded critical prevalence</div></div>
+<div class="stat-card"><div class="stat-value">`r scales::comma(nrow(critical_codes))`</div><div class="stat-label">Distinct critical codes</div></div>
+</div>
+
+## Why look beyond the letter grade?
+
+The selected inspection record provides detail that a posted letter alone cannot show. Restaurants with the same grade, and even the same score, can have different recorded critical-code counts and violation types. Our analysis describes these differences without treating historical inspection records as a current safety rating or food-poisoning probability.
+
+## Research questions and findings
+
+::: {.research-section}
+::: {.research-copy}
+### RQ1 · Geographic differences
+
+Borough prevalence ranged from `r scales::percent(min(boro_home$prevalence), accuracy = 0.1)` in `r boro_home$boro[1]` to `r scales::percent(max(boro_home$prevalence), accuracy = 0.1)` in `r paste(boro_home$boro[boro_home$prevalence == max(boro_home$prevalence)], collapse = " and ")`. The association was modest (Cramér's V = 0.045).
+
+[Read the geographic analysis](geographic_analysis.html)
+:::
+::: {.research-figure}
+```{r home-borough, echo=FALSE, fig.width=5.5, fig.height=3.4}
+ggplot(boro_home, aes(x = reorder(boro, prevalence), y = prevalence)) +
+  geom_col(fill = "#2f6f9f", width = 0.7) +
+  geom_text(aes(label = scales::percent(prevalence, accuracy = 0.1)), hjust = -0.1, size = 3.5) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1), expand = expansion(mult = c(0, 0.04))) +
+  labs(x = NULL, y = "Recorded critical prevalence") + theme_minimal(base_size = 11) + theme(panel.grid.major.y = element_blank())
+```
+:::
+:::
+::: {.research-section}
+::: {.research-copy}
+### RQ2 · Beyond identical grades
+
+Grade A restaurants included 3,310 with zero recorded critical codes and 15,743 with at least one. This selected same-grade, same-score pair shows why the letter grade alone is incomplete.
+
+[Read the within-grade analysis](within_grade_analysis.html)
+:::
+::: {.research-figure}
+```{r home-pair, echo=FALSE}
+knitr::kable(pair_home |> transmute(CAMIS = camis, Restaurant = dba, Grade = grade, Score = score, `Inspection date` = inspection_date, `Recorded critical codes` = n_critical), format = "html", table.attr = 'class="comparison-table"')
+```
+:::
+:::
+::: {.research-section}
+::: {.research-copy}
+### RQ3 · Violation types
+
+Food-contact sanitation, contamination protection and temperature control were among the most common recorded critical-code themes.
+
+[Read the violation analysis](violation_analysis.html)
+:::
+::: {.research-figure}
+```{r home-top5, echo=FALSE, fig.width=5.5, fig.height=3.4}
+top5_home |> mutate(label = if_else(is.na(short_label), violation_code, short_label)) |>
+  ggplot(aes(x = reorder(label, affected), y = affected)) + geom_col(fill = "#2f6f9f", width = 0.7) + coord_flip() +
+  geom_text(aes(label = scales::comma(affected)), hjust = -0.1, size = 3.2) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL, y = "Affected restaurants") + theme_minimal(base_size = 11) + theme(panel.grid.major.y = element_blank())
+```
+:::
+:::
+
+## Project screencast {#screencast}
+
+<div class="video-wrap"><iframe src="https://www.youtube.com/embed/mxHfEmf-1Ak" title="What's Behind the Grade? project screencast" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+
+If the embedded player is unavailable, [open the screencast directly on YouTube](https://youtu.be/mxHfEmf-1Ak).
+
+## Interactive tools
+
+The repository contains one Shiny application with two implemented pages:
+
+- **Explore Map** — filter and explore restaurant locations, grades, scores and full-sample neighborhood prevalence.
+- **Compare Restaurants** — compare two selected inspections, including shared and unique violation codes and original descriptions.
+
+No public Shiny deployment URL is claimed. The application can be run locally using the instructions in the [Shiny app README](https://github.com/skeletonlz/p8105_final_project/blob/main/shiny_app/README.md).
+
+## Explore the project
+
+- [Data & Methods](data_methods.html)
+- [Exploratory Analysis](eda.html)
+- [Geographic Analysis (RQ1)](geographic_analysis.html)
+- [Within-grade Analysis (RQ2)](within_grade_analysis.html)
+- [Critical Violation Analysis (RQ3)](violation_analysis.html)
+- [Interactive Tools](interactive_tools.html)
+- [Complete Final Report](report.html)
+- [Watch the screencast](#screencast)
+- [GitHub repository](https://github.com/skeletonlz/p8105_final_project)
+
+## Team
+
+Xinying Zou (xz3593) · Chen Li (cl4946) · Rachel Liu (rl3721) · Fan Bu (fb2731) · Yihui Luo (yl6378)
