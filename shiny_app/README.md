@@ -24,6 +24,9 @@ For Posit Connect Cloud, deploy `shiny_app/app.R` from the repository's
 `main` branch. `manifest.json` records the packages detected from the app and
 must remain alongside `app.R`.
 
+The deployed application is available at
+https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud.
+
 The Explore Map shows the full-sample neighborhood prevalence layer, while
 the comparison page reports the latest eligible graded inspection for each
 selected restaurant. Recorded violations are historical inspection records;

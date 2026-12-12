@@ -409,6 +409,14 @@ cuisine, critical-status, date and name/CAMIS filters, dynamic
 summaries, and a full-sample 2010 NTA prevalence layer. Restaurant
 details are matched to the selected inspection using
 <code>inspection_id</code>.</p>
+<div class="tool-actions">
+<a class="btn btn-primary" href="https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud" target="_blank" rel="noopener noreferrer">Launch
+Explore Map</a>
+</div>
+<p>Use Borough, Grade, Cuisine, critical-status, inspection-date and
+restaurant-name/CAMIS filters to narrow the map. Click a restaurant
+marker to view its selected inspection details. Turn on the full-sample
+neighborhood prevalence layer when geographic context is useful.</p>
 </div>
 <div id="compare-restaurants" class="section level1">
 <h1>Compare Restaurants</h1>
@@ -417,6 +425,13 @@ by name, CAMIS, address or Borough. It presents their selected grade,
 score, inspection date, recorded critical-code counts, shared and unique
 violation codes, and complete original descriptions. The illustrative
 examples are deliberately selected and are not safety rankings.</p>
+<div class="tool-actions">
+<a class="btn btn-primary" href="https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud" target="_blank" rel="noopener noreferrer">Launch
+Restaurant Comparison</a>
+</div>
+<p>Select two restaurants or load the illustrative Grade A Score 5, 6 or
+7 examples. Compare grades, scores, inspection dates, recorded critical
+violations, shared and unique codes, and complete descriptions.</p>
 </div>
 <div id="interpretation" class="section level1">
 <h1>Interpretation</h1>
@@ -426,15 +441,16 @@ Historical inspection records do not establish current restaurant
 safety, and recorded critical violation prevalence is not a
 food-poisoning probability.</p>
 </div>
-<div id="local-use-and-deployment-status" class="section level1">
-<h1>Local use and deployment status</h1>
+<div id="local-use-and-public-application" class="section level1">
+<h1>Local use and public application</h1>
 <p>Run the application locally with:</p>
 <pre class="r"><code>shiny::runApp(&quot;shiny_app&quot;)</code></pre>
-<p>The app reads the cleaned datasets and geographic files using
-relative paths. No public Shiny deployment URL is currently claimed.
-Before deployment, copy only the required cleaned datasets, boundary
-file, label dictionary and <code>app.R</code> into the hosting bundle;
-do not include raw CSV files, credentials or temporary files.</p>
+<p>The public application is available at <a
+href="https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud">Posit
+Connect Cloud</a>. Both pages are hosted within the same application.
+The app reads the cleaned datasets and geographic files using relative
+paths; no raw CSV files, credentials or temporary files are
+required.</p>
 <p>See the <a
 href="https://github.com/skeletonlz/p8105_final_project/blob/main/shiny_app/README.md">Shiny
 app README</a> for local setup details.</p>
