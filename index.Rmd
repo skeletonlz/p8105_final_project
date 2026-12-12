@@ -109,12 +109,14 @@ If the embedded player is unavailable, [open the screencast directly on YouTube]
 
 ## Interactive tools
 
-The repository contains one Shiny application with two implemented pages:
+The public Shiny application contains two pages:
+
+<div class="tool-actions"><a class="btn btn-primary" href="https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud" target="_blank" rel="noopener noreferrer">Launch Explore Map</a><a class="btn btn-primary" href="https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud" target="_blank" rel="noopener noreferrer">Launch Restaurant Comparison</a></div>
 
 - **Explore Map** — filter and explore restaurant locations, grades, scores and full-sample neighborhood prevalence.
 - **Compare Restaurants** — compare two selected inspections, including shared and unique violation codes and original descriptions.
 
-No public Shiny deployment URL is claimed. The application can be run locally using the instructions in the [Shiny app README](https://github.com/skeletonlz/p8105_final_project/blob/main/shiny_app/README.md).
+Both buttons open the same Shiny application; select the corresponding page from the top navigation after it opens. The application can also be run locally using the instructions in the [Shiny app README](https://github.com/skeletonlz/p8105_final_project/blob/main/shiny_app/README.md).
 
 ## Explore the project
 

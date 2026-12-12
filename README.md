@@ -10,8 +10,10 @@ Xinying Zou (xz3593), Chen Li (cl4946), Rachel Liu (rl3721), Fan Bu (fb2731), an
 
 - Website source and build output: `index.Rmd`, `_site.yml`, `styles.css`, and `docs/`
 - Final report: `report.Rmd` and `report.html`
+- Public Shiny application: https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud
 - Screencast: https://youtu.be/mxHfEmf-1Ak
 - Repository: https://github.com/skeletonlz/p8105_final_project
+- Expected GitHub Pages site: https://skeletonlz.github.io/p8105_final_project/ (deployment not independently verified)
 
 ## Data and reproducibility
 
@@ -29,4 +31,4 @@ The configured output directory is `docs/`. The website source includes the fina
 
 ## Run the Shiny application locally
 
-Open `shiny_app/app.R` in RStudio or run `shiny::runApp("shiny_app")`. The application includes Explore Map and Compare Restaurants. No public Shiny deployment URL is currently claimed.
+Open `shiny_app/app.R` in RStudio or run `shiny::runApp("shiny_app")`. The application includes Explore Map and Compare Restaurants. The deployed application is available at https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud.

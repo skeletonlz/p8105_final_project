@@ -401,7 +401,7 @@ The recent three-year sample contains `r fmt_n(nrow(recent))` restaurants and ha
 
 **Explore Map** displays clustered restaurant markers, Grade A/B/C colors, Borough, Grade, Cuisine, critical-status, date, restaurant-name, and CAMIS filters, dynamic summaries, a full-sample 2010 NTA prevalence layer, and inspection details matched by inspection_id. It uses an OpenStreetMap basemap and distinguishes historical records from current safety assessments.
 
-**Compare Restaurants** provides searchable selection by name, CAMIS, address, or Borough. It shows two selected inspections side by side, including Grade, score, inspection date, recorded critical-code count, shared and unique codes, and complete original descriptions. The Score 5, 6, and 7 examples are deliberately selected illustrative comparisons. No public deployment URL is claimed because repository QA documents local testing only.
+**Compare Restaurants** provides searchable selection by name, CAMIS, address, or Borough. It shows two selected inspections side by side, including Grade, score, inspection date, recorded critical-code count, shared and unique codes, and complete original descriptions. The Score 5, 6, and 7 examples are deliberately selected illustrative comparisons. The public application is available at [Posit Connect Cloud](https://01a26bb5-9a4c-72a0-c321-fd439a6a4b7f.share.connect.posit.cloud).
 
 # Discussion
 
